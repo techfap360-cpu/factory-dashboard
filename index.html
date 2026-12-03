@@ -702,28 +702,43 @@
   .dash-xl { background: rgba(var(--green-rgb),.12); color: var(--green); border: 1px solid var(--green); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .dash-xl:hover { background: var(--green); color: #fff; }
 
-  .alert-bar { display: flex; flex-direction: column; gap: 6px; padding: 10px 20px 0; }
-  .al { border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; border: 1px solid; display: flex; gap: 8px; align-items: center; }
-  .al-red { color: var(--red); background: rgba(239,68,68,.10); border-color: var(--red); }
-  .al-amber { color: #f5a524; background: rgba(245,165,36,.10); border-color: #f5a524; }
-  .al-green { color: var(--green); background: rgba(34,197,94,.10); border-color: var(--green); }
   .dm-cmp { font-size: 12px; font-weight: 600; }
   .ls-row { display: grid; grid-template-columns: minmax(48px, auto) 1fr auto; gap: 8px; align-items: center; font-size: 12px; margin-top: 7px; }
   .ls-c { color: var(--accent); font-weight: 700; }
   .ls-b { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
   .ls-b i { display: block; height: 100%; background: var(--red); border-radius: 4px; }
   .ls-v { color: var(--text-dim); white-space: nowrap; }
-  .tv-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; background: rgba(0,0,0,.88); color: #fff; align-items: center; gap: 12px; padding: 8px 14px; font-size: 13px; }
-  .tv-prog { flex: 1; height: 4px; background: #334155; border-radius: 2px; overflow: hidden; }
-  .tv-prog i { display: block; height: 100%; width: 0; background: var(--accent); }
-  .tv-prog i.run { animation-name: tvp; animation-timing-function: linear; animation-fill-mode: forwards; }
-  @keyframes tvp { from { width: 0; } to { width: 100%; } }
-  .tv-bar button { background: #7f1d1d; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 12px; }
-  body.tv .sum-body { max-height: 86vh; }
-  body.tv .dm-out { font-size: 42px; }
-  body.tv .dm-head b { font-size: 30px; }
-  body.tv .kpi-val { font-size: 34px; }
-  body.tv .al { font-size: 16px; }
+
+  .dm-ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+  .dm-ctl button, .dm-ctl input { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .dm-ctl button.on { background: var(--accent); color: #0a0f1a; border-color: var(--accent); font-weight: 700; }
+  .dm-ctl button:disabled { opacity: .35; cursor: default; }
+  .dm-sp { flex: 1; min-width: 4px; }
+  .dm-chips { display: flex; gap: 6px; margin: 0 0 8px; flex-wrap: wrap; }
+  .dm-chips button { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .dm-chips button.on { background: var(--accent); color: #0a0f1a; border-color: var(--accent); font-weight: 700; }
+  .hm-r { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .hm-l { width: 46px; font-size: 10px; color: var(--text-dim); flex-shrink: 0; }
+  .hm-g { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; flex: 1; }
+  .hm { display: block; height: 14px; border-radius: 2px; }
+  .hm-h span { font-size: 9px; color: var(--text-dim); white-space: nowrap; }
+  .hm-leg { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+  .hm-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .print-only { display: none; }
+  .dm-ptitle { font-weight: 700; font-size: 15px; }
+  html.pp { --bg: #ffffff !important; --surface: #ffffff !important; --surface2: #f4f6fa !important; --border: #cfd6e0 !important; --text: #111827 !important; --text-dim: #4b5563 !important; --muted: #6b7280 !important; --accent: #0369a1 !important; --green: #15803d !important; --red: #b91c1c !important; --blue: #1d4ed8 !important; }
+  @page { size: A4; margin: 10mm; }
+  @media print {
+    html.pp body { background: #fff !important; }
+    body > *:not(#analytics-hub-overlay) { display: none !important; }
+    #analytics-hub-overlay { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; overflow: visible !important; backdrop-filter: none !important; }
+    .sum-modal { max-height: none !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; }
+    .sum-body { max-height: none !important; overflow: visible !important; padding: 0 !important; }
+    .sum-tabs, .dash-xl, .sum-close, .dm-ctl, .sum-header-actions { display: none !important; }
+    .print-only { display: block !important; }
+    .dm-card, .dm-cbox, .kpi-card { break-inside: avoid; }
+    .sum-modal > div:first-child button { display: none !important; }
+  }
   .machine-id { font-size: 17px; }
   .card-header { gap: 10px; }
   .status-badge { white-space: nowrap; }
@@ -772,10 +787,8 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     Dashboard
   </button>
-  <button class="sum-btn" onclick="startTV()">📺 TV Mode</button>
 </div>
 
-<div id="alert-bar" class="alert-bar"></div>
 <div class="section-title" style="padding-top:14px">MACHINE STATUS</div>
 <div class="machine-grid" id="machine-grid">
   <div class="loading">Loading machine data…</div>
@@ -806,6 +819,7 @@
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="dash-xl" onclick="exportDashExcel()" title="Download this view as an Excel file">⬇ Excel</button>
+        <button class="dash-xl" onclick="printReport()" title="Print or save this view as a one-page PDF report">🖨 PDF</button>
         <button class="sum-close" onclick="closeAnalyticsHub()">✕</button>
       </div>
     </div>
@@ -834,7 +848,6 @@
   </div>
 </div>
 
-<div class="tv-bar" id="tv-bar"><span id="tv-txt"></span><div class="tv-prog"><i id="tv-fill"></i></div><button onclick="stopTV()">✕ Exit TV</button></div>
 <script>
 // ──────────────────────────────────────────────
 // CONFIG - each machine reads its own Google Sheet (link-view access is enough)
@@ -1012,16 +1025,14 @@ async function fetchAll() {
       const rows = await fetchMachine(mid);
       allRows[mid] = rows;
       allData[mid] = rows.length ? rows[rows.length - 1] : null;
-      LOADERR[mid] = false;
     } catch (e) {
-      allData[mid] = null; LOADERR[mid] = true;
+      allData[mid] = null;
       errors.push(`${mid}: ${e.message}`);
     }
   }));
 
   renderDashboard();
   buildSegments();
-  renderAlerts();
   const t = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka' });
   document.getElementById('sync-text').textContent =
     errors.length ? `Errors (${t})` : `Updated ${t}`;
@@ -1499,7 +1510,7 @@ const TARGETS = {
   PM00098: { rate: 4687, unit: 'pcs' }
 };
 const PER = [['hour','This Hour'],['day','This Day'],['week','This Week'],['month','This Month'],['quarter','This Quarter'],['year','This Year']];
-let _dp = 'day', _ch = [];
+let _dp = 'day', _ch = [], _off = 0, _shift = 'all', _hm = 'PM00201';
 const SEG = {};
 const fN = n => Math.round(n || 0).toLocaleString('en-US');
 const fDur = s => `${Math.floor(s / 3600)}h ${p2(Math.floor(s % 3600 / 60))}m`;
@@ -1519,11 +1530,11 @@ function buildSegments() {
     }).filter(g => !isNaN(g.e));
   });
 }
-function agg(mid, a, b, byShift) {
+function agg(mid, a, b, byShift, shf = _shift) {
   let out = 0, run = 0; const sh = {};
   for (const g of SEG[mid] || []) {
     const o = Math.min(g.e, b) - Math.max(g.s, a);
-    if (o <= 0) continue;
+    if (o <= 0 || (shf !== 'all' && g.sh !== shf)) continue;
     const f = o / (g.e - g.s);
     out += g.out * f; run += g.run * f / 1000;
     if (byShift) { const z = sh[g.sh] || (sh[g.sh] = { out: 0, run: 0 }); z.out += g.out * f; z.run += g.run * f / 1000; }
@@ -1538,14 +1549,16 @@ const bdFmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { ...o, timeZone
 const bdH = t => new Date(t + BD).getUTCHours();
 const hLab = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 
-function periodInfo(p) {
+function periodInfo(p, sh = 0) {
   const nowT = Date.now(), S = DAY_START, DAY = 864e5, bk = [];
   const base = new Date(nowT + BD - S * 36e5);   // shifted so a production day behaves like a calendar day
-  const y = base.getUTCFullYear(), mo = base.getUTCMonth(), d = base.getUTCDate();
+  let y = base.getUTCFullYear(), mo = base.getUTCMonth(), d = base.getUTCDate();
+  if (p === 'day') d -= sh; else if (p === 'week') d -= 7 * sh; else if (p === 'month') mo -= sh; else if (p === 'quarter') mo -= 3 * sh; else if (p === 'year') y -= sh;
+  const nd = new Date(Date.UTC(y, mo, d)); y = nd.getUTCFullYear(); mo = nd.getUTCMonth(); d = nd.getUTCDate();
   const add = (s, e, l) => bk.push({ s, e, l });
   let a, b, label, sub, kind;
   if (p === 'hour') {
-    a = Math.floor((nowT + BD) / 36e5) * 36e5 - BD; b = a + 36e5;
+    a = Math.floor((nowT + BD) / 36e5) * 36e5 - BD - sh * 36e5; b = a + 36e5;
     const h = bdH(a);
     label = `${hLab(h)} – ${hLab((h + 1) % 24)}`; sub = bdFmt(a, { day: 'numeric', month: 'long', year: 'numeric' }); kind = '10-minute';
     for (let i = 0; i < 6; i++) add(a + i * 6e5, a + (i + 1) * 6e5, `${h % 12 || 12}:${p2(i * 10)} ${h < 12 ? 'AM' : 'PM'}`);
@@ -1575,8 +1588,6 @@ function periodInfo(p) {
   return { a, b, bk: bk.filter(x => x.s <= nowT), label, sub, kind, now: nowT };
 }
 
-const LOADERR = {};
-let _alertHTML = '';
 // Optional: give loss codes real names, e.g. { L1: 'Job change', L2: 'Plate change' }
 const LOSS_NAMES = {};
 
@@ -1584,7 +1595,7 @@ const LOSS_NAMES = {};
 function lossStats(mid, P) {
   const codes = kindOf(mid) === 'diecut' ? LOSS_DIECUT : LOSS_CODES, sums = {}; let tot = 0;
   (allRows[mid] || []).forEach(r => {
-    const t = new Date(r[C.timestamp]).getTime(); if (t < P.a || t >= P.b) return;
+    const t = new Date(r[C.timestamp]).getTime(); if (t < P.a || t >= P.b || (_shift !== 'all' && shiftName(r[C.shift]) !== _shift)) return;
     codes.forEach(c => { const v = hmsToSec(String(r[C[c]] || '')); if (v > 0) { sums[c] = (sums[c] || 0) + v; tot += v; } });
   });
   return { list: Object.entries(sums).sort((x, y) => y[1] - x[1]), tot };
@@ -1599,60 +1610,53 @@ function prevPeriod(p, P) {
   return { a, b: Math.min(a + el, P.a), name: { hour: 'previous hour', day: 'yesterday', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[p] };
 }
 
-// alert bar: idle / stopped, stale data, load errors, behind target
-function renderAlerts() {
-  const now = Date.now(), out = [], ago = ms => fDur(ms / 1000), dayP = periodInfo('day');
-  MACHINES.forEach(mid => {
-    const row = allData[mid], nm = nameOf(mid);
-    if (LOADERR[mid]) { out.push(['red', `${nm}: data could not be loaded from the Google Sheet`]); return; }
-    if (!row) { out.push(['amber', `${nm}: no data yet`]); return; }
-    const age = now - new Date(row[C.timestamp]).getTime(), st = getStatus(row), stop = /STOP/.test(String(row[C.status]).toUpperCase());
-    if (st === 'running' && age > 45 * 60e3) out.push([age > 3 * 36e5 ? 'red' : 'amber', `${nm}: running but data not updated for ${ago(age)}`]);
-    else if (st === 'idle' || stop) out.push([age > 36e5 ? 'red' : 'amber', `${nm}: ${stop ? 'Stopped' : 'Idle'} since ${formatTime(row[C.timestamp])} · ${ago(age)}`]);
-    const g = agg(mid, dayP.a, dayP.b), tg = TARGETS[mid].rate * g.run / 3600;
-    if (g.run >= 1800 && tg > 0 && g.out / tg < 0.85) out.push([g.out / tg < 0.7 ? 'red' : 'amber', `${nm}: ${Math.round((1 - g.out / tg) * 100)}% below target speed in this production day`]);
-  });
-  _alertHTML = out.length ? out.map(([c, m]) => `<div class="al al-${c}">${c === 'red' ? '🔴' : '🟠'} ${m}</div>`).join('') : '<div class="al al-green">🟢 All machines OK · no alerts</div>';
-  const el = document.getElementById('alert-bar'); if (el) el.innerHTML = _alertHTML;
-}
-setInterval(renderAlerts, 30000);
 
-// TV mode: full screen, slides rotate automatically and scroll slowly
-const TV_SLIDES = [['live', 'Live machine status'], ['day', 'This Day'], ['week', 'This Week'], ['month', 'This Month']], TV_MS = 15000;
-let _tv = null, _tvI = 0, _tvRaf = 0;
-function tvAutoScroll(el) {
-  cancelAnimationFrame(_tvRaf); if (!el) return;
-  el.scrollTop = 0; const t0 = performance.now();
-  const step = t => {
-    const k = Math.min(1, Math.max(0, (t - t0 - 1500) / (TV_MS - 4000)));
-    el.scrollTop = (el.scrollHeight - el.clientHeight) * k;
-    if (_tv) _tvRaf = requestAnimationFrame(step);
-  };
-  _tvRaf = requestAnimationFrame(step);
+
+function goP(n) { _off = Math.max(0, _off + n); renderDash(); }
+function goCur() { _off = 0; renderDash(); }
+function setShift(x) { _shift = x; renderDash(); }
+function setHm(mid) { _hm = mid; renderDash(); }
+// jump to the period that contains a chosen calendar date
+function jumpTo(v) {
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return;
+  const ts = bdMake(+m[1], +m[2] - 1, +m[3], DAY_START + 1);
+  _off = 0;
+  for (let k = 0; k < 4000; k++) { if (ts >= periodInfo(_dp, k).a) { _off = k; break; } }
+  renderDash();
 }
-function tvShow(i) {
-  const [k, name] = TV_SLIDES[i];
-  if (k === 'live') { closeAnalyticsHub(); window.scrollTo(0, 0); tvAutoScroll(document.scrollingElement); }
-  else { openAnalyticsHub(k); tvAutoScroll(document.getElementById('dash-body')); }
-  document.getElementById('tv-txt').textContent = `📺 TV mode · ${name} (${i + 1}/${TV_SLIDES.length})`;
-  const f = document.getElementById('tv-fill');
-  f.classList.remove('run'); void f.offsetWidth; f.style.animationDuration = TV_MS + 'ms'; f.classList.add('run');
+// operators: names are matched ignoring vowels and case, so Rafiqul / rfiqul count as one person
+const opKey = n => String(n || '').toLowerCase().replace(/[^a-z]/g, '').replace(/[aeiou]/g, '');
+function opStats(P) {
+  const G = {};
+  MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => (allRows[mid] || []).forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime();
+    if (t < P.a || t >= P.b || (_shift !== 'all' && shiftName(r[C.shift]) !== _shift)) return;
+    const nm = String(r[C.operator] || '').trim(), key = opKey(nm); if (!key) return;
+    const g = G[mid + key] || (G[mid + key] = { mid, names: {}, run: 0, out: 0, n: 0 });
+    g.names[nm] = (g.names[nm] || 0) + 1; g.run += hmsToSec(String(r[C.runDuration] || '')); g.out += outOf(mid, r); g.n++;
+  }));
+  return Object.values(G).filter(g => g.run >= 1800).map(g => {
+    const nm = Object.entries(g.names).sort((x, y) => y[1] - x[1])[0][0], T = TARGETS[g.mid];
+    return { ...g, name: nm.charAt(0).toUpperCase() + nm.slice(1), perf: g.out / (T.rate * g.run / 3600) * 100, rate: g.out / (g.run / 3600) };
+  }).sort((x, y) => y.perf - x.perf);
 }
-function startTV() {
-  if (_tv) return;
-  document.body.classList.add('tv'); document.getElementById('tv-bar').style.display = 'flex';
-  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {}
-  _tvI = 0; tvShow(0);
-  _tv = setInterval(() => { _tvI = (_tvI + 1) % TV_SLIDES.length; tvShow(_tvI); }, TV_MS);
+// jobs: the latest record of each job inside the period
+function jobStats(P) {
+  const J = {};
+  MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => (allRows[mid] || []).forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime(), job = String(r[C.job] || '').trim();
+    if (!job || t < P.a || t >= P.b || (_shift !== 'all' && shiftName(r[C.shift]) !== _shift)) return;
+    const k = mid + '|' + job;
+    if (!J[k] || t >= J[k].t) J[k] = { mid, job, t, ts: r[C.timestamp], out: pcsOf(mid, r), tgt: tgtOf(mid, r), run: r[C.runDuration], status: r[C.status] };
+  }));
+  return Object.values(J).sort((x, y) => y.t - x.t);
 }
-function stopTV() {
-  clearInterval(_tv); _tv = null; cancelAnimationFrame(_tvRaf);
-  document.body.classList.remove('tv'); document.getElementById('tv-bar').style.display = 'none';
-  closeAnalyticsHub();
-  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+// one-page PDF report: switch to a light print theme, redraw the charts, then open the print dialog
+function printReport() {
+  document.documentElement.classList.add('pp'); renderDash();
+  setTimeout(() => window.print(), 400);
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && _tv) stopTV(); });
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && _tv) stopTV(); });
+window.addEventListener('afterprint', () => { if (document.documentElement.classList.contains('pp')) { document.documentElement.classList.remove('pp'); renderDash(); } });
 
 let _dd = null;
 // Download the currently selected Dashboard tab as an Excel file
@@ -1685,8 +1689,10 @@ function exportDashExcel() {
   const ls = [['Machine', 'Loss code', 'Reason', 'Loss time (h)', 'Share of machine loss %']];
   MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => { const L = lossStats(mid, P); L.list.forEach(([c, v]) => ls.push([nameOf(mid), c, LOSS_NAMES[c] || '', hr(v), r1(v / L.tot * 100)])); });
   add('Loss', ls, [30, 10, 24, 14, 22]);
+  add('Operators', [['Operator', 'Machine', 'Records', 'Run time (h)', 'Output', 'Per run-hr', 'Performance %'], ...opStats(P).map(g => [g.name, g.mid, g.n, hr(g.run), Math.round(g.out), Math.round(g.rate), r1(g.perf)])], [18, 12, 10, 14, 12, 12, 16]);
+  add('Jobs', [['Machine', 'Job', 'Output (pcs)', 'Target (pcs)', 'Done %', 'Run Duration', 'Status', 'Last update'], ...jobStats(P).map(j => [j.mid, j.job, Math.round(j.out), Math.round(j.tgt), j.tgt > 0 ? r1(j.out / j.tgt * 100) : '', formatDuration(j.run), j.status || '', formatDate(j.ts) + ' ' + formatTime(j.ts)])], [12, 18, 14, 14, 10, 14, 18, 24]);
   const rec = [];
-  MACHINES.forEach(mid => (allRows[mid] || []).forEach(r => { const t = new Date(r[C.timestamp]).getTime(); if (t >= P.a && t < P.b) rec.push({ mid, r, t }); }));
+  MACHINES.forEach(mid => (allRows[mid] || []).forEach(r => { const t = new Date(r[C.timestamp]).getTime(); if (t >= P.a && t < P.b && (_shift === 'all' || shiftName(r[C.shift]) === _shift)) rec.push({ mid, r, t }); }));
   rec.sort((x, y) => y.t - x.t);
   add('Records', [['Date', 'Time', 'Machine', 'Operator', 'Shift', 'Job / Work Order', 'Output', 'Unit', 'Run Duration', 'Status'],
     ...rec.map(({ mid, r }) => [formatDate(r[C.timestamp]), formatTime(r[C.timestamp]), mid, r[C.operator] || '', shiftName(r[C.shift]), r[C.job] || '', Math.round(outOf(mid, r)), TARGETS[mid].unit, formatDuration(r[C.runDuration]), r[C.status] || ''])
@@ -1704,13 +1710,13 @@ function closeAnalyticsHub() {
   document.getElementById('analytics-hub-overlay').classList.remove('open');
   document.body.style.overflow = '';
 }
-function switchTab(p) { _dp = p; renderDash(); }
+function switchTab(p) { _dp = p; _off = 0; renderDash(); }
 
 function renderDash() {
   _ch.forEach(c => c.destroy()); _ch = [];
   document.getElementById('dash-tabs').innerHTML = PER.map(([k, t]) =>
     `<button class="sum-tab${k === _dp ? ' active' : ''}" onclick="switchTab('${k}')">${t}</button>`).join('');
-  const P = periodInfo(_dp);
+  const P = periodInfo(_dp, _off);
   const elapsedH = Math.max((Math.min(P.now, P.b) - P.a) / 36e5, 1 / 60);
   const PV = prevPeriod(_dp, P);
   const M = MACHINES.map(mid => {
@@ -1724,7 +1730,9 @@ function renderDash() {
   const avgPerf = withData.length ? withData.reduce((s, m) => s + m.perf, 0) / withData.length : null;
   const best = withData.slice().sort((x, y) => y.perf - x.perf)[0];
   const running = MACHINES.filter(mid => getStatus(allData[mid]) === 'running').length;
-  let h = `<div class="alert-bar" style="padding:0">${_alertHTML}</div><div class="dm-head"><b>${P.label}</b><div>${P.sub}</div></div>`;
+  const dateVal = new Date(P.a + BD).toISOString().slice(0, 10);
+  let h = `<div class="print-only dm-ptitle">Factory Production Report · generated ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh time)${_shift !== 'all' ? ' · ' + _shift + ' shift only' : ''}</div><div class="dm-head"><b>${P.label}</b><div>${P.sub}${_shift !== 'all' ? ' · ' + _shift + ' shift only' : ''}</div></div>`;
+  h += `<div class="dm-ctl"><button onclick="goP(1)">◀</button>${_dp !== 'hour' ? `<input type="date" value="${dateVal}" onchange="jumpTo(this.value)">` : ''}<button onclick="goP(-1)" ${_off === 0 ? 'disabled' : ''}>▶</button>${_off > 0 ? '<button onclick="goCur()">Current</button>' : ''}<span class="dm-sp"></span>${['all', 'Day', 'Night'].map(x => `<button class="${_shift === x ? 'on' : ''}" onclick="setShift('${x}')">${x === 'all' ? 'All shifts' : x + ' shift'}</button>`).join('')}</div>`;
 
   h += `<div class="kpi-row">
     <div class="kpi-card ${avgPerf == null ? 'blue' : avgPerf >= 100 ? 'green' : avgPerf >= 85 ? 'orange' : 'red'}"><div class="kpi-val">${avgPerf == null ? '–' : avgPerf.toFixed(0) + '%'}</div><div class="kpi-lbl">Avg Performance</div></div>
@@ -1752,15 +1760,45 @@ function renderDash() {
   if (total <= 0) {
     h += `<div class="no-data"><div class="no-data-icon">📭</div>No production recorded in this period.<br><span style="font-size:12px">Last record: ${MACHINES.map(mid => { const r = allData[mid]; return `${mid} – ${r ? formatDate(r[C.timestamp]) + ' ' + formatTime(r[C.timestamp]) : 'no data'}`; }).join(' · ')}</span></div>`;
   } else {
+    if (_dp === 'day' && _off === 0) {
+      const eh = Math.max((P.now - P.a) / 36e5, 0.01);
+      h += `<div><div class="sum-section-title">⏱ Pace Meter · ${fDur(eh * 3600)} into the production day</div><div class="dm-grid">` + M.map(m => {
+        const ex = m.T.rate * eh, pc = ex > 0 ? m.g.out / ex * 100 : 0;
+        return `<div class="dm-card" style="--tone:${tone(pc)}"><div class="dm-top"><b>${nameOf(m.mid)}</b></div>
+          <div class="dm-sub">Expected by now if running every hour: <b style="color:var(--text)">${fN(ex)}</b> ${m.T.unit}</div>
+          <div class="dm-out"><span>${fN(m.g.out)} <small>${m.T.unit} so far</small></span><em>${pc.toFixed(0)}%</em></div>
+          <div class="dm-bar"><i style="width:${Math.min(pc, 100)}%"></i></div>
+          <div class="dm-verdict">${m.g.out >= ex ? '✔ Ahead of full-time pace' : 'Gap: ' + fN(ex - m.g.out) + ' ' + m.T.unit}</div>
+          <div class="dm-sub">If this pace continues: about ${fN(m.g.out / eh * 24)} ${m.T.unit} by ${hLab(DAY_START)}</div></div>`;
+      }).join('') + `</div></div>`;
+    }
     h += `<div><div class="sum-section-title">📈 ${P.kind} Production vs Target</div><div class="dm-grid">` +
       M.map(m => `<div class="dm-cbox"><h4>${nameOf(m.mid)} (${m.T.unit})</h4><div class="dm-chart"><canvas id="ch-${m.mid}"></canvas></div></div>`).join('') + `</div></div>`;
     h += `<div><div class="sum-section-title">📊 Performance Comparison (% of target)</div><div class="dm-cbox"><div class="dm-chart tall"><canvas id="ch-perf"></canvas></div></div></div>`;
+    if (_dp === 'week' || _dp === 'month') {
+      const hm = M.find(x => x.mid === _hm) || M[0], rate = hm.T.rate, cols = Array.from({ length: 24 }, (_, i) => (DAY_START + i) % 24);
+      const col = o => { const q = o / rate; return q <= 0 ? 'var(--border)' : q < .5 ? '#b91c1c' : q < .85 ? '#d97706' : q < 1 ? '#65a30d' : '#16a34a'; };
+      h += `<div><div class="sum-section-title">🔥 Hourly Heatmap (production vs ${fN(rate)} ${hm.T.unit}/hr)</div><div class="dm-cbox"><div class="dm-chips">${M.map(x => `<button class="${x.mid === hm.mid ? 'on' : ''}" onclick="setHm('${x.mid}')">${x.mid}</button>`).join('')}</div>` +
+        `<div class="hm-r"><span class="hm-l"></span><div class="hm-g hm-h">${cols.map((c, i) => `<span>${i % 3 === 0 ? hLab(c).replace(' ', '') : ''}</span>`).join('')}</div></div>` +
+        P.bk.map(k => `<div class="hm-r"><span class="hm-l">${k.l}</span><div class="hm-g">${cols.map((_, i) => { const t0 = k.s + i * 36e5, o = agg(hm.mid, t0, t0 + 36e5).out; return `<i class="hm" style="background:${col(o)}" title="${k.l} ${hLab(bdH(t0))}: ${fN(o)} ${hm.T.unit}"></i>`; }).join('')}</div></div>`).join('') +
+        `<div class="hm-leg"><span><i style="background:var(--border)"></i>No output</span><span><i style="background:#b91c1c"></i>&lt; 50%</span><span><i style="background:#d97706"></i>50–85%</span><span><i style="background:#65a30d"></i>85–100%</span><span><i style="background:#16a34a"></i>100%+</span></div></div></div>`;
+    }
     const rows = [];
     M.forEach(m => Object.entries(m.g.sh).sort().forEach(([s, z]) => {
       const t = m.T.rate * z.run / 3600, pf = t > 0 ? z.out / t * 100 : null;
       rows.push(`<tr><td class="mid-cell">${nameOf(m.mid)}</td><td>${s}</td><td style="color:var(--accent);font-weight:700">${fN(z.out)} ${m.T.unit}</td><td style="color:var(--text-dim)">${fDur(z.run)}</td><td>${z.run > 0 ? fN(z.out / (z.run / 3600)) : '–'}</td><td style="color:${tone(pf)};font-weight:600">${pf == null ? '–' : pf.toFixed(0) + '%'} <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${Math.min(pf || 0, 100)}%;background:${tone(pf)}"></div></div></td></tr>`);
     }));
     h += `<div><div class="sum-section-title">🕐 Shift Production</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Machine</th><th>Shift</th><th>Output</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
+    const ops = opStats(P).slice(0, 10);
+    if (ops.length) {
+      h += `<div><div class="sum-section-title">👷 Operator Ranking (vs target speed)</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>#</th><th>Operator</th><th>Machine</th><th>Records</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>` +
+        ops.map((g, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td style="font-weight:700">${g.name}</td><td class="mid-cell">${g.mid}</td><td>${g.n}</td><td style="color:var(--text-dim)">${fDur(g.run)}</td><td>${fN(g.rate)} ${TARGETS[g.mid].unit}</td><td style="color:${tone(g.perf)};font-weight:600">${g.perf.toFixed(0)}% <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${Math.min(g.perf, 100)}%;background:${tone(g.perf)}"></div></div></td></tr>`).join('') + `</tbody></table></div></div>`;
+    }
+    const jobs = jobStats(P).slice(0, 12);
+    if (jobs.length) {
+      h += `<div><div class="sum-section-title">📋 Job-wise Production (latest record per job)</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Machine</th><th>Job</th><th>Output (pcs)</th><th>Target</th><th>Done</th><th>Run</th><th>Status</th><th>Last update</th></tr></thead><tbody>` +
+        jobs.map(j => { const dn = j.tgt > 0 ? j.out / j.tgt * 100 : null; return `<tr><td class="mid-cell">${j.mid}</td><td>${j.job}</td><td style="color:var(--accent);font-weight:700">${fN(j.out)}</td><td>${fN(j.tgt)}</td><td style="color:${tone(dn)};font-weight:600">${dn == null ? '–' : dn.toFixed(0) + '%'}</td><td>${formatDuration(j.run)}</td><td>${j.status || '–'}</td><td style="color:var(--text-dim)">${formatDate(j.ts).replace(/ \d{4}$/, '')} ${formatTime(j.ts)}</td></tr>`; }).join('') + `</tbody></table></div></div>`;
+    }
     h += `<div><div class="sum-section-title">⏱ Loss / Wastage Analysis (Top 5)</div><div class="dm-grid">` + MACHINES.filter(mid => kindOf(mid) !== 'cutfold').map(mid => {
       const L = lossStats(mid, P), m = M.find(x => x.mid === mid), pl = (L.tot + m.g.run) > 0 ? L.tot / (L.tot + m.g.run) * 100 : 0;
       const top = L.list.slice(0, 5), mx = top.length ? top[0][1] : 1;
@@ -1770,7 +1808,7 @@ function renderDash() {
         : `<div class="dm-sub">No loss recorded in this period</div>`) + `</div>`;
     }).join('') + `</div></div>`;
     const rec = [];
-    MACHINES.forEach(mid => (allRows[mid] || []).forEach(r => { const t = new Date(r[C.timestamp]).getTime(); if (t >= P.a && t < P.b) rec.push({ mid, r, t }); }));
+    MACHINES.forEach(mid => (allRows[mid] || []).forEach(r => { const t = new Date(r[C.timestamp]).getTime(); if (t >= P.a && t < P.b && (_shift === 'all' || shiftName(r[C.shift]) === _shift)) rec.push({ mid, r, t }); }));
     rec.sort((x, y) => y.t - x.t);
     h += `<div><div class="sum-section-title">🧾 Recent Records</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Time</th><th>Machine</th><th>Shift</th><th>Job</th><th>Output</th><th>Run</th><th>Status</th></tr></thead><tbody>` +
       rec.slice(0, 10).map(({ mid, r }) => `<tr><td style="color:var(--text-dim)">${formatDate(r[C.timestamp]).replace(/ \d{4}$/, '')} ${formatTime(r[C.timestamp])}</td><td class="mid-cell">${mid}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job] || '–'}</td><td style="color:var(--accent);font-weight:700">${fN(outOf(mid, r))} ${TARGETS[mid].unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status] || '–'}</td></tr>`).join('') +
