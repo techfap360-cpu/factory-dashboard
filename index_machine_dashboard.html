@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factory Monitor – All Machines</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:        #0a0c10;
+    --surface:   #111520;
+    --surface2:  #181d2e;
+    --border:    #1e2540;
+    --accent:    #f5c518;
+    --green:     #00e676;
+    --red:       #ff4444;
+    --blue:      #4488ff;
+    --muted:     #4a5270;
+    --text:      #cdd6f4;
+    --text-dim:  #6c7a9c;
+  }
+
+
+  /* ── Extra vars used by themes ── */
+  :root {
+    --idle: #ffcc00;
+    --accent-rgb: 245,197,24; --green-rgb: 0,230,118; --blue-rgb: 68,136,255;
+    --red-rgb: 255,68,68; --idle-rgb: 255,204,0;
+    --hub-grad: linear-gradient(135deg, #1a1f35, #242c4a);
+    --needle: #ffffff;
+  }
+
+  /* ── THEME: Light ── */
+  [data-theme="light"] {
+    --bg:#eef1f7; --surface:#ffffff; --surface2:#f3f5fa; --border:#dce1ee;
+    --accent:#c98a00; --green:#00a152; --red:#d32f2f; --blue:#2563eb;
+    --muted:#9aa3b8; --text:#1f2a44; --text-dim:#667394; --idle:#d99a00;
+    --accent-rgb:201,138,0; --green-rgb:0,161,82; --blue-rgb:37,99,235;
+    --red-rgb:211,47,47; --idle-rgb:217,154,0;
+    --hub-grad: linear-gradient(135deg, #ffffff, #eef2fb);
+    --needle:#1f2a44;
+  }
+  /* ── THEME: Ocean ── */
+  [data-theme="ocean"] {
+    --bg:#06141f; --surface:#0b1f30; --surface2:#102a40; --border:#1b3a55;
+    --accent:#29d3e0; --green:#3ddc97; --red:#ff5c7a; --blue:#4da3ff;
+    --muted:#4d6a85; --text:#d4e9f7; --text-dim:#7aa0bd; --idle:#ffd166;
+    --accent-rgb:41,211,224; --green-rgb:61,220,151; --blue-rgb:77,163,255;
+    --red-rgb:255,92,122; --idle-rgb:255,209,102;
+    --hub-grad: linear-gradient(135deg, #0b2438, #123550);
+  }
+  /* ── THEME: Forest ── */
+  [data-theme="forest"] {
+    --bg:#0b110d; --surface:#121b15; --surface2:#19261d; --border:#243a2b;
+    --accent:#b8e04a; --green:#4cd964; --red:#ff6b5a; --blue:#5fb3d4;
+    --muted:#4f6b57; --text:#dcead9; --text-dim:#7e9a85; --idle:#f2c94c;
+    --accent-rgb:184,224,74; --green-rgb:76,217,100; --blue-rgb:95,179,212;
+    --red-rgb:255,107,90; --idle-rgb:242,201,76;
+    --hub-grad: linear-gradient(135deg, #14231a, #1d3626);
+  }
+  /* ── THEME: Purple ── */
+  [data-theme="purple"] {
+    --bg:#0e0a18; --surface:#161026; --surface2:#1f1736; --border:#32254f;
+    --accent:#c084fc; --green:#4ade80; --red:#fb7185; --blue:#60a5fa;
+    --muted:#6b5a8c; --text:#e6dcf7; --text-dim:#9a88bd; --idle:#fbbf24;
+    --accent-rgb:192,132,252; --green-rgb:74,222,128; --blue-rgb:96,165,250;
+    --red-rgb:251,113,133; --idle-rgb:251,191,36;
+    --hub-grad: linear-gradient(135deg, #1c1433, #2a1e4d);
+  }
+  /* ── THEME: Scorecard (light + royal blue / cyan / teal, like the marketing scorecard) ── */
+  [data-theme="scorecard"] {
+    --bg:#f1f3f8; --surface:#ffffff; --surface2:#eef1f8; --border:#dde2ee;
+    --accent:#0a2a9c; --green:#14a38b; --red:#e5484d; --blue:#1f6fe0;
+    --muted:#9aa4bd; --text:#16224f; --text-dim:#667194; --idle:#f59e0b;
+    --accent-rgb:10,42,156; --green-rgb:20,163,139; --blue-rgb:31,111,224;
+    --red-rgb:229,72,77; --idle-rgb:245,158,11;
+    --hub-grad: linear-gradient(135deg, #0a2a9c, #1f6fe0);
+    --needle:#16224f;
+  }
+  [data-theme="scorecard"] header { border-bottom: 3px solid #0ea5e9; box-shadow: 0 2px 12px rgba(10,42,156,.08); }
+  [data-theme="scorecard"] .summary-card { border: none; border-radius: 14px; color:#fff; box-shadow: 0 4px 14px rgba(10,42,156,.18); }
+  [data-theme="scorecard"] .summary-card .s-label { color: rgba(255,255,255,.8); }
+  [data-theme="scorecard"] .summary-card .s-value,
+  [data-theme="scorecard"] .summary-card.running .s-value,
+  [data-theme="scorecard"] .summary-card.idle .s-value,
+  [data-theme="scorecard"] .summary-card.done .s-value { color:#fff; }
+  [data-theme="scorecard"] .summary-card               { background: linear-gradient(135deg,#0a2a9c,#1a47c8); }
+  [data-theme="scorecard"] .summary-card.running       { background: linear-gradient(135deg,#0e8f8a,#3aa6a6); }
+  [data-theme="scorecard"] .summary-card.idle          { background: linear-gradient(135deg,#e08a00,#f5b13d); }
+  [data-theme="scorecard"] .summary-card.done          { background: linear-gradient(135deg,#0284c7,#0ea5e9); }
+  [data-theme="scorecard"] .summary-card:last-child    { background: linear-gradient(135deg,#475569,#7b879c); }
+  [data-theme="scorecard"] .machine-card { border-radius: 14px; box-shadow: 0 4px 16px rgba(10,42,156,.10); }
+  [data-theme="scorecard"] .card-header { background: linear-gradient(135deg,#0a2a9c,#1f47c4); border-bottom: none; }
+  [data-theme="scorecard"] .machine-id { color:#fff; }
+  [data-theme="scorecard"] .status-badge { background:#fff; }
+  [data-theme="scorecard"] .chip { background:#fff; border-color:#dde2ee; border-top: 3px solid #1f6fe0; }
+  [data-theme="scorecard"] .chip:nth-child(2) { border-top-color:#0ea5e9; }
+  [data-theme="scorecard"] .chip:nth-child(3) { border-top-color:#3aa6a6; }
+  [data-theme="scorecard"] .chip:nth-child(4) { border-top-color:#f59e0b; }
+  [data-theme="scorecard"] .chip:nth-child(5) { border-top-color:#0a2a9c; }
+  [data-theme="scorecard"] .progress-bar-fill { background: linear-gradient(90deg,#1f6fe0,#0ea5e9,#3aa6a6); }
+  [data-theme="scorecard"] .sum-btn.analytics-hub { color:#fff; border-color:transparent; }
+  [data-theme="scorecard"] .sum-modal-header,
+  [data-theme="scorecard"] .sum-tabs { background:#0a2a9c; }
+  [data-theme="scorecard"] .sum-modal-brand .brand-label { color:#fff; }
+  [data-theme="scorecard"] .sum-modal-brand .brand-sub { color:rgba(255,255,255,.7); }
+  [data-theme="scorecard"] .sum-tab { color:rgba(255,255,255,.7); }
+  [data-theme="scorecard"] .sum-tab:hover { color:#fff; background:rgba(255,255,255,.08); }
+  [data-theme="scorecard"] .sum-tab.active.tab-day,
+  [data-theme="scorecard"] .sum-tab.active.tab-month,
+  [data-theme="scorecard"] .sum-tab.active.tab-year { color:#fff; border-bottom-color:#0ea5e9; background:rgba(255,255,255,.12); }
+  [data-theme="scorecard"] .sum-close { color:#fff; border-color:rgba(255,255,255,.35); }
+  [data-theme="scorecard"] .kpi-card.blue::before   { background:#1f6fe0; }
+  [data-theme="scorecard"] .kpi-card.green::before  { background:#3aa6a6; }
+  [data-theme="scorecard"] .kpi-card.yellow::before { background:#0ea5e9; }
+  [data-theme="scorecard"] .kpi-card.yellow .kpi-val { color:#0a2a9c; }
+  [data-theme="scorecard"] .kpi-card.purple .kpi-val { color:#0a2a9c; }
+  [data-theme="scorecard"] .kpi-card.purple::before { background:#0a2a9c; }
+  [data-theme="scorecard"] .section-title { color:#0a2a9c; }
+  body, header, .summary-card, .machine-card, .chip, .gauge-mini, .sum-modal, .kpi-card {
+    transition: background-color .3s, border-color .3s, color .3s;
+  }
+
+  /* ── Theme switcher ── */
+  .theme-switch { display:flex; align-items:center; gap:6px; padding:4px 8px;
+    background:var(--surface2); border:1px solid var(--border); border-radius:20px; }
+  .theme-switch .ts-label { font-size:10px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; margin-right:2px; }
+  .theme-dot { width:18px; height:18px; border-radius:50%; cursor:pointer; padding:0;
+    border:2px solid transparent; outline:1px solid var(--border); transition:transform .15s, border-color .15s; }
+  .theme-dot:hover { transform:scale(1.15); }
+  .theme-dot.active { border-color:var(--text); }
+  .theme-dot[data-t="dark"]   { background:linear-gradient(135deg,#0a0c10 50%,#f5c518 50%); }
+  .theme-dot[data-t="light"]  { background:linear-gradient(135deg,#ffffff 50%,#c98a00 50%); }
+  .theme-dot[data-t="ocean"]  { background:linear-gradient(135deg,#06141f 50%,#29d3e0 50%); }
+  .theme-dot[data-t="forest"] { background:linear-gradient(135deg,#0b110d 50%,#b8e04a 50%); }
+  .theme-dot[data-t="scorecard"] { background:linear-gradient(135deg,#0a2a9c 34%,#0ea5e9 34% 67%,#3aa6a6 67%); }
+  .theme-dot[data-t="purple"] { background:linear-gradient(135deg,#0e0a18 50%,#c084fc 50%); }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px; font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text-dim); font-weight: 400; }
+  .header-right { display: flex; align-items: center; gap: 18px; }
+  .clock-wrap { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+  #clock-date {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px; font-weight: 500;
+    color: var(--text-dim); letter-spacing: .5px;
+  }
+  #clock {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 600;
+    color: var(--text-dim); letter-spacing: 2px;
+  }
+  .refresh-btn {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 7px 16px; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-family: 'Inter', sans-serif;
+    transition: border-color .2s, color .2s;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+  #sync-status {
+    font-size: 12px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sync-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── Summary bar ── */
+  .summary-bar {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    flex: 1; min-width: 140px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .summary-card .s-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .summary-card .s-value { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; color: var(--accent); }
+  .summary-card.running .s-value { color: var(--green); }
+  .summary-card.idle    .s-value { color: var(--idle); }
+  .summary-card.done    .s-value { color: var(--blue); }
+
+  /* ── Machine grid ── */
+  .section-title {
+    padding: 20px 28px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase;
+  }
+  .machine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px; padding: 0 28px 28px;
+  }
+
+  /* ── Machine card ── */
+  .machine-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color .25s, transform .15s;
+  }
+  .machine-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .machine-card.status-running { border-left: 4px solid var(--green); }
+  .machine-card.status-idle    { border-left: 4px solid var(--idle); }
+  .machine-card.status-done    { border-left: 4px solid var(--blue); }
+  .machine-card.status-offline { border-left: 4px solid var(--muted); }
+
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .machine-id {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px; font-weight: 700; color: var(--accent);
+  }
+  .status-badge {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    padding: 4px 10px; border-radius: 20px;
+    text-transform: uppercase;
+  }
+  .badge-running { background: rgba(var(--green-rgb),.15); color: var(--green); }
+  .badge-idle    { background: rgba(var(--idle-rgb),.12);  color: var(--idle); }
+  .badge-done    { background: rgba(var(--blue-rgb),.15); color: var(--blue); }
+  .badge-offline { background: rgba(74,82,112,.2);   color: var(--muted); }
+
+  .card-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* info rows */
+  .info-row { display: flex; justify-content: space-between; align-items: center; }
+  .info-label { color: var(--text-dim); font-size: 12px; }
+  .info-value { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; }
+
+  /* Progress bar */
+  .progress-wrap { margin-top: 4px; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+  .progress-bar-bg {
+    height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, #4488ff, #00e676);
+    transition: width .5s ease;
+  }
+
+  /* Speed gauge mini */
+  .gauge-row { display: flex; gap: 12px; margin-top: 6px; }
+  .gauge-mini {
+    flex: 1; background: var(--surface2); border-radius: 8px;
+    padding: 10px; text-align: center;
+  }
+  .gauge-mini canvas { display: block; margin: 0 auto; }
+  .gauge-mini .g-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Counter chips */
+  .counter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 12px; flex: 1; min-width: 80px;
+    text-align: center;
+  }
+  .chip .c-val { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+  .chip .c-lab { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .5px; }
+
+  .chip.highlight .c-val { color: var(--accent); }
+
+  /* Wastage section */
+  .wastage-toggle {
+    font-size: 11px; color: var(--text-dim); cursor: pointer;
+    padding: 6px 0; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+    user-select: none;
+  }
+  .wastage-toggle:hover { color: var(--accent); }
+  .wastage-grid {
+    display: none; grid-template-columns: repeat(4,1fr); gap: 6px; padding-top: 8px;
+  }
+  .wastage-grid.open { display: grid; }
+  .w-item { text-align: center; background: var(--surface2); border-radius: 5px; padding: 5px 4px; }
+  .w-item .w-code { font-size: 10px; color: var(--text-dim); }
+  .w-item .w-time { font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 600; }
+
+  /* Per-machine download */
+  .card-download { padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .dl-btn-mini {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; padding: 9px 14px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text-dim);
+    cursor: pointer; font-family: 'Inter', sans-serif; font-size: 12px;
+    text-decoration: none; transition: border-color .2s, color .2s, background .2s;
+  }
+  .dl-btn-mini:hover { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb),.06); }
+  .dl-btn-mini svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* Download bar */
+  .download-bar {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    padding: 0 28px 32px;
+  }
+  .dl-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px;
+    text-decoration: none; transition: border-color .2s, color .2s;
+  }
+  .dl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .dl-btn svg { width: 16px; height: 16px; }
+
+  /* Loading / error */
+  .loading { text-align: center; padding: 60px; color: var(--text-dim); font-size: 16px; }
+  .error-msg { color: var(--red); background: rgba(var(--red-rgb),.08); border: 1px solid rgba(var(--red-rgb),.2); border-radius: 8px; padding: 14px 20px; margin: 20px 28px; }
+
+  /* ── Sheet viewer modal (Google Sheets look) ── */
+  .sheet-modal-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,.65);
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .sheet-modal-overlay.open { display: flex; }
+  .sheet-modal {
+    background: #ffffff;
+    width: 100%; max-width: 1200px; height: 88vh;
+    border-radius: 8px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  }
+  .sheet-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #dadce0;
+    flex-shrink: 0;
+  }
+  .sheet-modal-title {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500;
+    color: #202124;
+  }
+  .sheet-modal-actions { display: flex; align-items: center; gap: 10px; }
+  .sheet-modal-dl {
+    font-family: 'Inter', sans-serif; font-size: 13px;
+    background: #fff; color: #1a73e8; border: 1px solid #dadce0;
+    border-radius: 4px; padding: 6px 14px; cursor: pointer;
+  }
+  .sheet-modal-dl:hover { background: #f1f3f4; }
+  .sheet-modal-close {
+    width: 30px; height: 30px; border-radius: 4px; border: none;
+    background: transparent; color: #5f6368; font-size: 16px; cursor: pointer;
+  }
+  .sheet-modal-close:hover { background: #e8eaed; }
+  .sheet-modal-body { flex: 1; overflow: auto; background: #ffffff; }
+
+  .sheet-table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12.5px; color: #202124; }
+  .sheet-table th, .sheet-table td {
+    border: 1px solid #e1e3e6;
+    padding: 5px 10px;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .sheet-table thead th {
+    background: #f8f9fa; color: #5f6368; font-weight: 500;
+    position: sticky; top: 0; z-index: 2;
+    text-align: center;
+  }
+  .sheet-table .row-num {
+    background: #f8f9fa; color: #5f6368; font-weight: 500;
+    text-align: center; position: sticky; left: 0; z-index: 1;
+  }
+  .sheet-table thead th.row-num { z-index: 3; }
+  .sheet-table tbody th { background: #e8f0fe; }
+
+  /* ── Analytics Hub Button ── */
+  .summary-btn-bar {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    padding: 14px 28px 0;
+  }
+  .sum-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; border: none;
+    cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: .5px; transition: all .2s; text-transform: uppercase;
+  }
+  .sum-btn.analytics-hub {
+    background: var(--hub-grad);
+    color: var(--accent);
+    border: 1px solid rgba(var(--accent-rgb),.3);
+    position: relative; overflow: hidden;
+  }
+  .sum-btn.analytics-hub::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb),.08), rgba(var(--blue-rgb),.08));
+    opacity: 0; transition: opacity .2s;
+  }
+  .sum-btn.analytics-hub:hover::before { opacity: 1; }
+  .sum-btn.analytics-hub:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 24px rgba(var(--accent-rgb),.2), 0 4px 16px rgba(0,0,0,.4);
+    transform: translateY(-1px);
+  }
+  .sum-btn svg { width:16px; height:16px; }
+
+  /* ── Analytics Hub Modal ── */
+  .sum-overlay {
+    display: none; position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,.82); backdrop-filter: blur(6px);
+    align-items: flex-start; justify-content: center;
+    padding: 20px 16px; overflow-y: auto;
+  }
+  .sum-overlay.open { display: flex; }
+  .sum-modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; width: 100%; max-width: 1020px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(var(--accent-rgb),.06);
+    overflow: hidden; margin: auto;
+  }
+
+  /* Modal top bar */
+  .sum-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px 0; background: var(--surface2);
+    border-bottom: none;
+  }
+  .sum-modal-brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sum-modal-brand .brand-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb),.2), rgba(var(--blue-rgb),.15));
+    border: 1px solid rgba(var(--accent-rgb),.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .sum-modal-brand .brand-label {
+    font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700;
+    color: var(--text); letter-spacing: .5px;
+  }
+  .sum-modal-brand .brand-sub {
+    font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase;
+  }
+  .sum-close {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); width: 32px; height: 32px; border-radius: 8px;
+    cursor: pointer; font-size: 14px; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sum-close:hover { border-color: var(--red); color: var(--red); background: rgba(var(--red-rgb),.08); }
+
+  /* Tab bar */
+  .sum-tabs {
+    display: flex; gap: 0; padding: 12px 24px 0; background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .sum-tab {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 20px; font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: .5px;
+    text-transform: uppercase; cursor: pointer; border: none;
+    background: transparent; color: var(--text-dim);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all .2s; border-radius: 6px 6px 0 0;
+  }
+  .sum-tab:hover { color: var(--text); background: rgba(255,255,255,.03); }
+  .sum-tab.active.tab-day   { color: var(--blue);  border-bottom-color: var(--blue);  background: rgba(var(--blue-rgb),.06); }
+  .sum-tab.active.tab-month { color: var(--green); border-bottom-color: var(--green); background: rgba(var(--green-rgb),.05); }
+  .sum-tab.active.tab-year  { color: var(--accent);border-bottom-color: var(--accent);background: rgba(var(--accent-rgb),.06); }
+  .sum-tab svg { width: 14px; height: 14px; }
+
+  /* Tab panels */
+  .sum-panel { display: none; }
+  .sum-panel.active { display: block; }
+  .sum-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 22px; max-height: 78vh; overflow-y: auto; }
+
+  /* ── Scrollbar styling ── */
+  .sum-body::-webkit-scrollbar { width: 5px; }
+  .sum-body::-webkit-scrollbar-track { background: var(--surface); }
+  .sum-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .sum-body::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* Section heading inside modal */
+  .sum-section-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
+    color: var(--text-dim); letter-spacing: 2.5px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sum-section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── Upgraded KPI Cards ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .kpi-card {
+    background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; text-align: center;
+    position: relative; overflow: hidden;
+    transition: border-color .2s, transform .15s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi-card.blue::before  { background: var(--blue); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.yellow::before { background: var(--accent); }
+  .kpi-card.red::before   { background: var(--red); }
+  .kpi-card.purple::before { background: #bb86fc; }
+  .kpi-card.orange::before { background: #ff9800; }
+  .kpi-card .kpi-val {
+    font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; line-height: 1;
+  }
+  .kpi-card .kpi-lbl {
+    font-size: 9px; color: var(--text-dim); text-transform: uppercase;
+    letter-spacing: 1.2px; margin-top: 4px;
+  }
+  .kpi-card.blue .kpi-val  { color: var(--blue); }
+  .kpi-card.green .kpi-val { color: var(--green); }
+  .kpi-card.yellow .kpi-val { color: var(--accent); }
+  .kpi-card.red .kpi-val   { color: var(--red); }
+  .kpi-card.purple .kpi-val { color: #bb86fc; }
+  .kpi-card.orange .kpi-val { color: #ff9800; }
+
+  /* Machine summary table */
+  .sum-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  .sum-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .sum-table th {
+    background: var(--surface2); color: var(--text-dim);
+    font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .sum-table td {
+    padding: 9px 12px; border-bottom: 1px solid rgba(30,37,64,.5);
+    font-family: 'Rajdhani', sans-serif; font-size: 14px;
+    white-space: nowrap;
+  }
+  .sum-table tbody tr:last-child td { border-bottom: none; }
+  .sum-table tbody tr:hover td { background: rgba(var(--accent-rgb),.04); }
+  .sum-table .mid-cell { color: var(--accent); font-weight: 700; font-size: 15px; }
+  .sum-table .status-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: 10px; font-weight: 700; letter-spacing: .5px;
+  }
+
+  /* Progress mini bar in table */
+  .mini-bar-bg { background: var(--border); border-radius: 3px; height: 5px; width: 80px; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  .mini-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg,var(--blue),var(--green)); }
+
+  /* Loss breakdown horizontal bars */
+  .loss-grid { display: flex; flex-direction: column; gap: 6px; }
+  .loss-row { display: flex; align-items: center; gap: 10px; }
+  .loss-code { font-size: 11px; color: var(--text-dim); width: 28px; text-align: right; }
+  .loss-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .loss-bar-fill { height: 100%; border-radius: 3px; background: var(--red); }
+  .loss-time { font-family: 'Rajdhani', sans-serif; font-size: 12px; color: var(--text-dim); width: 60px; }
+
+  /* Monthly calendar strip */
+  .month-days-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px;
+  }
+  .month-day-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; transition: border-color .2s;
+  }
+  .month-day-card:hover { border-color: var(--muted); }
+  .month-day-card .day-label { font-size: 9px; color: var(--text-dim); margin-bottom: 4px; letter-spacing: .5px; }
+  .month-day-card .day-pcs { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .month-day-card .day-runs { font-size: 9px; color: var(--text-dim); margin-top: 2px; }
+  .month-day-card.today { border-color: var(--accent); background: rgba(var(--accent-rgb),.05); }
+  .month-day-card.today .day-label { color: var(--accent); }
+
+  /* Shift breakdown */
+  .shift-bars { display: flex; gap: 8px; flex-wrap: wrap; }
+  .shift-bar-item {
+    flex: 1; min-width: 100px; background: var(--surface2);
+    border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .shift-bar-item::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+    background: var(--blue); border-radius: 0 3px 3px 0;
+  }
+  .shift-bar-item .sb-name { font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; }
+  .shift-bar-item .sb-val { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); margin: 2px 0; }
+  .shift-bar-item .sb-sub { font-size: 9px; color: var(--text-dim); }
+
+  /* ── Yearly Summary ── */
+  .year-months-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+  }
+  .year-month-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; position: relative; overflow: hidden;
+    transition: border-color .2s, transform .15s;
+  }
+  .year-month-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .year-month-card.current-month { border-color: rgba(var(--accent-rgb),.4); background: rgba(var(--accent-rgb),.04); }
+  .year-month-card.has-data::after {
+    content: ''; position: absolute; top: 10px; right: 10px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+  }
+  .year-month-card .ym-name { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .year-month-card .ym-pcs { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); line-height: 1.1; margin: 4px 0; }
+  .year-month-card .ym-sub { font-size: 10px; color: var(--text-dim); }
+  .year-month-card .ym-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .year-month-card .ym-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .6s ease; }
+
+  /* Top machine of year */
+  .top-machine-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--surface2); border-radius: 8px;
+    border: 1px solid var(--border); margin-bottom: 6px;
+  }
+  .top-machine-row .tm-rank { font-size: 11px; color: var(--text-dim); width: 20px; }
+  .top-machine-row .tm-id  { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: var(--accent); flex: 1; margin: 0 10px; }
+  .top-machine-row .tm-bar-wrap { flex: 2; margin: 0 10px; }
+  .top-machine-row .tm-bar-bg { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .top-machine-row .tm-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--green)); }
+  .top-machine-row .tm-val { font-family: 'Rajdhani', sans-serif; font-size: 13px; color: var(--text); white-space: nowrap; }
+
+  /* no data */
+  .no-data { text-align: center; padding: 50px; color: var(--text-dim); font-size: 14px; }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    .summary-bar, .machine-grid, .download-bar, .section-title { padding-left: 16px; padding-right: 16px; }
+    .summary-btn-bar { padding-left: 16px; padding-right: 16px; }
+    .machine-grid { grid-template-columns: 1fr; }
+    .sum-tabs { padding: 10px 14px 0; }
+    .sum-tab { padding: 8px 12px; font-size: 11px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .sum-tabs { overflow-x: auto; }
+  .sum-tab { white-space: nowrap; }
+  .sum-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(var(--accent-rgb),.06); }
+  .dm-head { text-align: center; }
+  .dm-head b { font-family: 'Rajdhani', sans-serif; font-size: 22px; color: var(--text); letter-spacing: 1px; }
+  .dm-head div { font-size: 12px; color: var(--text-dim); }
+  .dm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .dm-card { background: var(--surface2); border: 1px solid var(--border); border-top: 3px solid var(--tone); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .dm-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .dm-top b { font-family: 'Rajdhani', sans-serif; font-size: 16px; color: var(--accent); }
+  .dm-tg { font-size: 11px; color: var(--text-dim); }
+  .dm-out { font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: baseline; }
+  .dm-out small { font-size: 13px; color: var(--text-dim); font-weight: 500; }
+  .dm-out em { font-style: normal; color: var(--tone); font-size: 24px; }
+  .dm-sub { font-size: 12px; color: var(--text-dim); }
+  .dm-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+  .dm-bar i { display: block; height: 100%; background: var(--tone); border-radius: 4px; }
+  .dm-verdict { font-size: 13px; font-weight: 600; color: var(--tone); }
+  .dm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; border-top: 1px solid var(--border); padding-top: 8px; }
+  .dm-stats b { display: block; font-size: 14px; color: var(--text); }
+  .dm-stats span { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .5px; }
+  .dm-chart { position: relative; height: 210px; }
+  .dm-chart.tall { height: 250px; }
+  .dm-cbox { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .dm-cbox h4 { margin: 0 0 8px; font-size: 13px; color: var(--accent); font-family: 'Rajdhani', sans-serif; letter-spacing: .5px; }
+  .dm-note { font-size: 12px; color: var(--text-dim); background: var(--surface2); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; line-height: 1.6; }
+  .dm-note b { color: var(--text); }
+  .dm-tw { overflow-x: auto; }
+  .dash-xl { background: rgba(var(--green-rgb),.12); color: var(--green); border: 1px solid var(--green); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .dash-xl:hover { background: var(--green); color: #fff; }
+
+  .dm-cmp { font-size: 12px; font-weight: 600; }
+  .ls-row { display: grid; grid-template-columns: minmax(48px, auto) 1fr auto; gap: 8px; align-items: center; font-size: 12px; margin-top: 7px; }
+  .ls-c { color: var(--accent); font-weight: 700; }
+  .ls-b { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .ls-b i { display: block; height: 100%; background: var(--red); border-radius: 4px; }
+  .ls-v { color: var(--text-dim); white-space: nowrap; }
+
+  .dm-ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+  .dm-ctl button, .dm-ctl input { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .dm-ctl button.on { background: var(--accent); color: #0a0f1a; border-color: var(--accent); font-weight: 700; }
+  .dm-ctl button:disabled { opacity: .35; cursor: default; }
+  .dm-sp { flex: 1; min-width: 4px; }
+  .dm-chips { display: flex; gap: 6px; margin: 0 0 8px; flex-wrap: wrap; }
+  .dm-chips button { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .dm-chips button.on { background: var(--accent); color: #0a0f1a; border-color: var(--accent); font-weight: 700; }
+  .hm-r { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .hm-l { width: 46px; font-size: 10px; color: var(--text-dim); flex-shrink: 0; }
+  .hm-g { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; flex: 1; }
+  .hm { display: block; height: 14px; border-radius: 2px; }
+  .hm-h span { font-size: 9px; color: var(--text-dim); white-space: nowrap; }
+  .hm-leg { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+  .hm-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .print-only { display: none; }
+  .dm-ptitle { font-weight: 700; font-size: 15px; }
+  html.pp { --bg: #ffffff !important; --surface: #ffffff !important; --surface2: #f4f6fa !important; --border: #cfd6e0 !important; --text: #111827 !important; --text-dim: #4b5563 !important; --muted: #6b7280 !important; --accent: #0369a1 !important; --green: #15803d !important; --red: #b91c1c !important; --blue: #1d4ed8 !important; }
+  @page { size: A4; margin: 10mm; }
+  @media print {
+    html.pp body { background: #fff !important; }
+    body > *:not(#analytics-hub-overlay) { display: none !important; }
+    #analytics-hub-overlay { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; overflow: visible !important; backdrop-filter: none !important; }
+    .sum-modal { max-height: none !important; box-shadow: none !important; border: 0 !important; overflow: visible !important; }
+    .sum-body { max-height: none !important; overflow: visible !important; padding: 0 !important; }
+    .sum-tabs, .dash-xl, .sum-close, .dm-ctl, .sum-header-actions { display: none !important; }
+    .print-only { display: block !important; }
+    .dm-card, .dm-cbox, .kpi-card { break-inside: avoid; }
+    .sum-modal > div:first-child button { display: none !important; }
+  }
+  @keyframes swn { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+  @keyframes swp { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+  .sum-body.sw-next { animation: swn .28s ease-out; }
+  .sum-body.sw-prev { animation: swp .28s ease-out; }
+  .dm-hint { text-align: center; font-size: 11px; color: var(--text-dim); margin-bottom: -12px; }
+  @media print { .dm-hint { display: none !important; } }
+  .machine-id { font-size: 17px; }
+  .card-header { gap: 10px; }
+  .status-badge { white-space: nowrap; }
+  .tm-id { font-size: 13px !important; }
+
+.machine-card{cursor:pointer}
+.machine-detail-overlay{display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.85);overflow-y:auto;padding:14px}
+.machine-detail-overlay.open{display:flex;justify-content:center;align-items:flex-start}
+.machine-detail{width:100%;max-width:1080px;margin:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.md-head{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--surface2)}
+.md-title{font:700 22px Rajdhani,sans-serif;color:var(--accent)}
+.md-subtitle{font-size:11px;color:var(--text-dim);margin-top:4px}
+.md-head button,.md-filter button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer}
+.md-filter{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px}
+.md-filter button.active{background:var(--accent);color:#111}
+.md-content{padding:16px;display:flex;flex-direction:column;gap:14px}
+.md-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.md-kpi,.md-panel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px}
+.md-kpi strong{display:block;font:700 25px Rajdhani,sans-serif;color:var(--accent)}
+.md-kpi span{font-size:10px;color:var(--text-dim);text-transform:uppercase}
+.md-panel h3{font:700 14px Rajdhani,sans-serif;color:var(--accent);margin-bottom:10px}
+.md-chart{height:250px}.md-table-wrap{overflow:auto}
+.md-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+.md-table th,.md-table td{padding:8px;border-bottom:1px solid var(--border);text-align:left}
+.md-table th{color:var(--text-dim);font-size:10px}
+@media(max-width:600px){.machine-detail-overlay{padding:5px}.md-content{padding:9px}.md-chart{height:210px}}
+</style>
+<script>
+  try { var _t = localStorage.getItem('dash-theme'); if (_t) document.documentElement.setAttribute('data-theme', _t); } catch(e) {}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">ALL MACHINES <span>FACTORY MONITOR</span></div>
+  <div class="header-right">
+    <div class="theme-switch" id="theme-switch" title="Change theme">
+      <span class="ts-label">Theme</span>
+      <button class="theme-dot" data-t="dark"   title="Dark"   onclick="setTheme('dark')"></button>
+      <button class="theme-dot" data-t="light"  title="Light"  onclick="setTheme('light')"></button>
+      <button class="theme-dot" data-t="ocean"  title="Ocean"  onclick="setTheme('ocean')"></button>
+      <button class="theme-dot" data-t="forest" title="Forest" onclick="setTheme('forest')"></button>
+      <button class="theme-dot" data-t="scorecard" title="Scorecard" onclick="setTheme('scorecard')"></button>
+      <button class="theme-dot" data-t="purple" title="Purple" onclick="setTheme('purple')"></button>
+    </div>
+    <div id="sync-status"><div class="sync-dot"></div><span id="sync-text">Connecting…</span></div>
+    <div class="clock-wrap">
+      <div id="clock-date">-- ----- ----</div>
+      <div id="clock">--:--:-- --</div>
+    </div>
+    <button class="refresh-btn" onclick="fetchAll()">⟳ Refresh</button>
+  </div>
+</header>
+
+<div class="summary-bar" id="summary-bar">
+  <div class="summary-card"><div class="s-label">Total Machines</div><div class="s-value" id="s-total">–</div></div>
+  <div class="summary-card running"><div class="s-label">Running</div><div class="s-value" id="s-running">–</div></div>
+  <div class="summary-card idle"><div class="s-label">Idle</div><div class="s-value" id="s-idle">–</div></div>
+  <div class="summary-card done"><div class="s-label">Target Achieved</div><div class="s-value" id="s-done">–</div></div>
+  <div class="summary-card"><div class="s-label">Offline</div><div class="s-value" id="s-offline">–</div></div>
+</div>
+
+<!-- ── Analytics Hub Button ── -->
+<div class="summary-btn-bar">
+  <button class="sum-btn analytics-hub" onclick="openAnalyticsHub('day')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Dashboard
+  </button>
+</div>
+
+<div class="section-title" style="padding-top:14px">MACHINE STATUS</div>
+<div class="machine-grid" id="machine-grid">
+  <div class="loading">Loading machine data…</div>
+</div>
+
+<div class="section-title" style="padding-top:8px">DOWNLOAD</div>
+<div class="download-bar">
+  <a class="dl-btn" id="dl-sheet" href="#" onclick="downloadSheet(event)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+    Download Google Sheet Data (CSV)
+  </a>
+  <a class="dl-btn" id="dl-report" href="#" onclick="downloadReport(event)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    Download Dashboard Report (CSV)
+  </a>
+</div>
+
+<!-- ── Analytics Hub Modal ── -->
+<div class="sum-overlay" id="analytics-hub-overlay" onclick="if(event.target===this)closeAnalyticsHub()">
+  <div class="sum-modal">
+    <div class="sum-modal-header">
+      <div class="sum-modal-brand">
+        <div class="brand-icon">📊</div>
+        <div>
+          <div class="brand-label">DASHBOARD</div>
+          <div class="brand-sub">Production vs Target · Hour to Year</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="dash-xl" onclick="exportDashExcel()" title="Download this view as an Excel file">⬇ Excel</button>
+        <button class="dash-xl" onclick="printReport()" title="Print or save this view as a one-page PDF report">🖨 PDF</button>
+        <button class="sum-close" onclick="closeAnalyticsHub()">✕</button>
+      </div>
+    </div>
+
+    <div class="sum-tabs" id="dash-tabs"></div>
+    <div class="sum-panel active"><div class="sum-body" id="dash-body"><div class="no-data">Loading…</div></div></div>
+  </div>
+</div>
+
+<div class="machine-detail-overlay" id="machine-detail-overlay" onclick="if(event.target===this)closeMachineDashboard()"><div class="machine-detail"><div class="md-head"><div><div class="md-title" id="md-title">MACHINE DASHBOARD</div><div class="md-subtitle" id="md-subtitle"></div></div><button onclick="closeMachineDashboard()">✕ Close</button></div><div class="md-filter" id="md-filter"></div><div class="md-content" id="md-content"></div></div></div>\n<!-- ── Google-Sheet-style viewer modal ── -->
+<div class="sheet-modal-overlay" id="sheet-modal-overlay" onclick="if(event.target===this) closeSheetModal()">
+  <div class="sheet-modal">
+    <div class="sheet-modal-header">
+      <div class="sheet-modal-title">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0f9d58" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <span id="sheet-modal-title-text">Machine Sheet</span>
+      </div>
+      <div class="sheet-modal-actions">
+        <button class="sheet-modal-dl" id="sheet-modal-dl-btn">⬇ Download CSV</button>
+        <button class="sheet-modal-close" onclick="closeSheetModal()">✕</button>
+      </div>
+    </div>
+    <div class="sheet-modal-body">
+      <table class="sheet-table" id="sheet-table"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// CONFIG - each machine reads its own Google Sheet (link-view access is enough)
+// ──────────────────────────────────────────────
+const MACHINE_CFG = {
+  PM00201: { title: 'Flexo Printing M/C - PM00201', kind: 'flexo',
+             sheetId: '1e4YvwDK0_pvIe3IR9KXaFdZ2_lroyaBia7IL8PsRP08', tab: '',
+             speedMax: 50, speedLabel: 'Speed (0–50)' },
+  PM00134: { title: 'Die Cutting M/C - PM00134', kind: 'diecut',
+             sheetId: '1pR2wS4jttdUmeE8JGp5_6ayvWiqYNtVr4SvWP5-BVsk', tab: '',
+             speedMax: 2000, speedLabel: 'Avg Speed' },
+  PM00098: { title: 'Cut & Fold M/C - PM00098', kind: 'cutfold',
+             sheetId: '1WMskS9-O-P5u0MajVD_lsduy0BwCljrSv1sUa-D777k', tab: '',
+             speedMax: 50, speedLabel: 'Machine Speed' }
+};
+const MACHINES = ['PM00201', 'PM00134', 'PM00098'];
+const nameOf = mid => (MACHINE_CFG[mid] || {}).title || mid;
+const kindOf = mid => (MACHINE_CFG[mid] || {}).kind;
+
+// Normalized column index map (every machine is converted into this layout)
+const C = {
+  timestamp:0, machine:1, operator:2, operatorId:3, shift:4,
+  job:5, size:6, length:7, targetQty:8, extraQty:9,
+  totalTargetQty:10, counterM:11, counterPcs:12, progress:13,
+  speed:14, runDuration:15, status:16,
+  L1:17,L2:18,L3:19,L4:20,L5:21,L6:22,L7:23,L8:24,L9:25,L10:26,
+  L11:27,L12:28,L13:29,L14:30,L15:31,L16:32,L17:33,L18:34,
+  D1:35,D2:36,D3:37, setup:38, dieCat:39, perHr:40
+};
+const ROW_LEN = 41;
+
+const LOSS_CODES = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','D1','D2','D3'];
+const LOSS_DIECUT = LOSS_CODES.filter(c => !/^L1[5-8]$/.test(c));
+
+let allData = {};   // { machineId: latestRow }
+let allRows = {};   // { machineId: allRows[] } for CSV export
+
+// ──────── Theme helpers ────────
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function markActiveTheme(t) {
+  document.querySelectorAll('.theme-dot').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+}
+function setTheme(t) {
+  if (t === 'dark') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('dash-theme', t); } catch(e) {}
+  markActiveTheme(t);
+  if (typeof renderDashboard === 'function' && Object.keys(allData).length) renderDashboard();
+  const dot = document.querySelector('.sync-dot');
+  if (dot) dot.style.background = cssVar('--green');
+}
+(function initTheme() {
+  let t = 'dark';
+  try { t = localStorage.getItem('dash-theme') || 'dark'; } catch(e) {}
+  markActiveTheme(t);
+})();
+
+// ──────── Clock ────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock-date').textContent =
+    now.toLocaleDateString('en-GB', {day:'2-digit', month:'long', year:'numeric', timeZone:'Asia/Dhaka'});
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true, timeZone:'Asia/Dhaka'});
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ──────── CSV + normalizing helpers ────────
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const p2 = n => String(n).padStart(2, '0');
+
+function parseCSV(t) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+// date text (+ optional time text) -> local ISO string without timezone, '' if invalid
+function isoFrom(dateStr, timeStr) {
+  const ds = String(dateStr || '').trim();
+  let y, mo, d, hh = 0, mi = 0, ss = 0, m;
+  if ((m = ds.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/))) {
+    d = +m[1]; mo = +m[2]; y = +m[3];
+    if (m[4] !== undefined) { hh = +m[4]; mi = +m[5]; ss = +(m[6] || 0); }
+  } else if ((m = ds.match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{2,4})/))) {
+    d = +m[1]; mo = MON[m[2].toLowerCase()]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  } else return '';
+  if (!mo) return '';
+  const ts = String(timeStr || '').trim();
+  if ((m = ts.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/))) {
+    hh = +m[1]; mi = +m[2]; ss = +(m[3] || 0);
+    if (m[4]) { const pm = /p/i.test(m[4]); if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; }
+  }
+  return `${y}-${p2(mo)}-${p2(d)}T${p2(hh)}:${p2(mi)}:${p2(ss)}+06:00`;
+}
+function pctFrac(s) {
+  const t = String(s || '').trim();
+  if (!t) return '';
+  const n = parseFloat(t.replace(/,/g, ''));
+  if (isNaN(n)) return '';
+  return t.includes('%') ? n / 100 : n;
+}
+function fillLoss(a, o) { LOSS_CODES.forEach(c => { if (o[c] !== undefined) a[C[c]] = o[c]; }); }
+
+const NORMALIZERS = {
+  flexo(o) {
+    const a = new Array(ROW_LEN).fill('');
+    a[C.timestamp] = isoFrom(o['Timestamp']);
+    a[C.machine] = o['Machine ID']; a[C.operator] = o['Operator Name']; a[C.operatorId] = o['Operator ID'];
+    a[C.shift] = o['Shift']; a[C.job] = o['Running Job']; a[C.size] = o['Running Job Size'];
+    a[C.length] = o['Length (mm)']; a[C.targetQty] = o['Target Qty']; a[C.extraQty] = o['Extra Qty'];
+    a[C.totalTargetQty] = o['Total Target Qty']; a[C.counterM] = o['Counter (m)']; a[C.counterPcs] = o['Counter (pcs)'];
+    a[C.progress] = pctFrac(o['Progress']); a[C.speed] = o['Machine Avg Speed']; a[C.runDuration] = o['Run Duration'];
+    a[C.status] = o['Status']; fillLoss(a, o);
+    return a;
+  },
+  diecut(o) {
+    const a = new Array(ROW_LEN).fill('');
+    a[C.timestamp] = isoFrom(o['Date'], o['Time']);
+    a[C.machine] = o['Machine ID']; a[C.operator] = o['Operator Name']; a[C.operatorId] = o['Operator ID'];
+    a[C.shift] = o['Shift']; a[C.job] = o['Work Order No.']; a[C.size] = o['Process'];
+    a[C.length] = o['UPS']; a[C.targetQty] = o['Target Cutting Sheets']; a[C.extraQty] = o['Extra Qty'];
+    a[C.totalTargetQty] = o['Total Target Sheets']; a[C.counterM] = o['Cutting Sheets']; a[C.counterPcs] = o['Cutting Qty (Pcs)'];
+    a[C.progress] = pctFrac(o['Progress']); a[C.speed] = o['Machine Avg Speed']; a[C.runDuration] = o['Run Duration'];
+    a[C.status] = o['Status']; a[C.setup] = o['Setup Time (Min)']; a[C.dieCat] = o['Die Category']; fillLoss(a, o);
+    return a;
+  },
+  cutfold(o) {
+    const a = new Array(ROW_LEN).fill('');
+    a[C.timestamp] = isoFrom(o['Date'], o['Update Time']);
+    a[C.machine] = o['Machine ID']; a[C.shift] = o['Shift']; a[C.runDuration] = o['Run Time'];
+    a[C.counterPcs] = o['Cutting Qty'];
+    a[C.speed] = o['Machine Speed']; a[C.perHr] = o['Per Hours Cutting Qty'];
+    // live status comes from the M/C Status column; older rows without it fall back to the shift quantity
+    a[C.status] = (o['M/C Status'] || '').trim() ||
+      ((parseInt(String(o['Cutting Qty'] || '').replace(/,/g, '')) || 0) > 0 ? 'SHIFT LOGGED' : 'NO OUTPUT');
+    return a;
+  }
+};
+
+// ──────── Fetch one machine ────────
+async function fetchMachine(machineId) {
+  const cfg = MACHINE_CFG[machineId];
+  let url = `https://docs.google.com/spreadsheets/d/${cfg.sheetId}/gviz/tq?tqx=out:csv`;
+  if (cfg.tab) url += `&sheet=${encodeURIComponent(cfg.tab)}`;
+  const resp = await fetch(url, { cache: 'no-store' });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const table = parseCSV(await resp.text());
+  const head = table[0].map(h => h.trim());
+  const norm = NORMALIZERS[cfg.kind];
+  const rows = table.slice(1).map(r => {
+    const o = {}; head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
+    return norm(o);
+  }).filter(a => a[C.timestamp]);
+  rows.sort((x, y) => x[C.timestamp] < y[C.timestamp] ? -1 : x[C.timestamp] > y[C.timestamp] ? 1 : 0);
+  return rows;
+}
+
+// ──────── Fetch all machines ────────
+async function fetchAll() {
+  document.getElementById('sync-text').textContent = 'Syncing…';
+  const errors = [];
+  await Promise.all(MACHINES.map(async mid => {
+    try {
+      const rows = await fetchMachine(mid);
+      allRows[mid] = rows;
+      allData[mid] = rows.length ? rows[rows.length - 1] : null;
+    } catch (e) {
+      allData[mid] = null;
+      errors.push(`${mid}: ${e.message}`);
+    }
+  }));
+
+  renderDashboard();
+  buildSegments();
+  const t = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka' });
+  document.getElementById('sync-text').textContent =
+    errors.length ? `Errors (${t})` : `Updated ${t}`;
+  document.querySelector('.sync-dot').style.background =
+    errors.length ? cssVar('--red') : cssVar('--green');
+  if (document.getElementById('analytics-hub-overlay').classList.contains('open')) renderDash();
+}
+
+// per-row helpers used by the analytics views
+function pcsOf(mid, r) { return parseInt(String(r[C.counterPcs]).replace(/,/g, '')) || 0; }
+function meterOf(mid, r) { return kindOf(mid) === 'flexo' ? (parseFloat(r[C.counterM]) || 0) : 0; }
+function tgtOf(mid, r) {
+  const k = kindOf(mid), t = parseFloat(String(r[C.totalTargetQty]).replace(/,/g, '')) || 0;
+  if (k === 'flexo') return t;
+  if (k === 'diecut') return t * (parseFloat(r[C.length]) || 1);   // target sheets x UPS = target pcs
+  return 0;
+}
+
+// ──────── Status helper ────────
+function getStatus(row) {
+  if (!row) return 'offline';
+  const s = (row[C.status] || '').toUpperCase();
+  if (s.includes('RUNNING'))  return 'running';
+  if (s.includes('TARGET') || s.includes('SHIFT LOGGED')) return 'done';
+  if (s.includes('IDLE'))     return 'idle';
+  return 'idle';
+}
+
+// Spreadsheet timezone offset in hours (Bangladesh = UTC+6).
+// Google Apps Script serializes Time-formatted cells as a Date object anchored
+// to 1899-12-30, then JSON converts it to a UTC ISO string. That shifts the
+// real local time backward by the timezone offset, so we add it back here.
+const SHEET_TZ_OFFSET_HOURS = 6;
+// Extra fixed drift correction (in seconds) on top of the timezone offset.
+// Observed: values were running 6 min 40 sec (400 sec) ahead of the sheet's
+// real time even after the timezone fix, so we subtract that here.
+const SHEET_EXTRA_OFFSET_SECONDS = -400;
+
+// ──────── Duration formatter (HH:MM:SS only, no date) ────────
+function formatDuration(val) {
+  if (val === undefined || val === null || val === '') return '–';
+  const str = String(val).trim();
+  if (str === '–') return '–';
+
+  // Case 1: ISO datetime string from Google Sheets (e.g. 1899-12-29T18:06:40.000Z)
+  // This is a UTC-serialized Time cell; convert back to the sheet's local time
+  // by adding the timezone offset (and a small drift correction), then keep
+  // only HH:MM:SS.
+  const isoMatch = str.match(/T(\d{2}):(\d{2}):(\d{2})/);
+  if (isoMatch) {
+    let totalSeconds = (+isoMatch[1]) * 3600 + (+isoMatch[2]) * 60 + (+isoMatch[3]);
+    totalSeconds = ((totalSeconds + SHEET_TZ_OFFSET_HOURS * 3600 + SHEET_EXTRA_OFFSET_SECONDS) % 86400 + 86400) % 86400;
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  // Case 2: already HH:MM:SS (or H:MM:SS)
+  const hmsMatch = str.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+  if (hmsMatch) {
+    return `${hmsMatch[1].padStart(2,'0')}:${hmsMatch[2]}:${hmsMatch[3]}`;
+  }
+
+  // Case 3: numeric serial value (Google Sheets stores time as fraction of a day)
+  const num = parseFloat(str);
+  if (!isNaN(num) && /^-?\d+(\.\d+)?$/.test(str)) {
+    const totalSeconds = Math.round((num % 1) * 86400);
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  // Fallback: try parsing as a full Date and extract time-of-day (UTC)
+  const d = new Date(str);
+  if (!isNaN(d.getTime())) {
+    return `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}:${String(d.getUTCSeconds()).padStart(2,'0')}`;
+  }
+
+  return str; // unrecognized format, return as-is
+}
+
+// ──────── Mini canvas gauge ────────
+function drawGauge(canvas, val, max, color) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h*0.88;
+  const r = w*0.38;
+  ctx.clearRect(0, 0, w, h);
+
+  // bg arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, 0, false);
+  ctx.strokeStyle = cssVar('--border'); ctx.lineWidth = 8; ctx.stroke();
+
+  // fill arc
+  const ratio = Math.min(val / max, 1);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, Math.PI + ratio * Math.PI, false);
+  ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.stroke();
+
+  // needle
+  const angle = Math.PI + ratio * Math.PI;
+  const nx = cx + (r-2) * Math.cos(angle);
+  const ny = cy + (r-2) * Math.sin(angle);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy); ctx.lineTo(nx, ny);
+  ctx.strokeStyle = cssVar('--needle'); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4, 0, 2*Math.PI);
+  ctx.fillStyle = cssVar('--needle'); ctx.fill();
+
+  // value
+  ctx.font = `bold ${w*0.18}px Rajdhani,sans-serif`;
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(val >= 100 ? String(Math.round(val)) : val.toFixed(1), cx, cy - r*0.35);
+}
+
+// ──────── Render one card ────────
+function renderCard(mid, row) {
+  const cfg = MACHINE_CFG[mid], kind = cfg.kind;
+  const status = getStatus(row);
+  const badgeClass = { running:'badge-running', idle:'badge-idle', done:'badge-done', offline:'badge-offline' }[status];
+  let badgeText = { running:'Running', idle:'Idle', done:'Target Achieved', offline:'Offline' }[status];
+  const rawStatus = row ? String(row[C.status] || '').toUpperCase() : '';
+  if (rawStatus === 'SHIFT LOGGED') badgeText = 'Shift Logged';
+  if (rawStatus === 'NO OUTPUT') badgeText = 'No Output';
+  if (/STOP/.test(rawStatus)) badgeText = 'Stopped';
+
+  const v = (idx) => (row && row[idx] !== undefined && row[idx] !== '') ? row[idx] : '–';
+  const pct = row ? Math.round((parseFloat(row[C.progress]) || 0) * 100) : 0;
+  const progress_pct = Math.min(pct, 100);
+  const dim = 'color:var(--text-dim)';
+  const infoRow = (label, html) => `<div class="info-row"><span class="info-label">${label}</span><span class="info-value">${html}</span></div>`;
+  const chip = (val, lab, hi) => `<div class="chip${hi ? ' highlight' : ''}"><div class="c-val">${val}</div><div class="c-lab">${lab}</div></div>`;
+
+  // wastage (flexo + die cutting)
+  let wastageHTML = '';
+  if (row && kind !== 'cutfold') {
+    const nonZero = LOSS_CODES.filter(code => {
+      const t = row[C[code]] || '00:00:00';
+      return t !== '00:00:00' && t !== '–' && t !== '';
+    });
+    if (nonZero.length > 0) {
+      wastageHTML = `
+        <div class="wastage-toggle" onclick="toggleWastage('${mid}')">▶ Wastage / Loss Times (${nonZero.length} codes)</div>
+        <div class="wastage-grid" id="wastage-${mid}">
+          ${nonZero.map(code => `
+            <div class="w-item">
+              <div class="w-code">${code}</div>
+              <div class="w-time">${formatDuration(row[C[code]])}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+  }
+
+  let bodyHTML = '';
+  if (kind === 'flexo') {
+    bodyHTML = `
+      ${infoRow('Operator', `${v(C.operator)} <span style="${dim};font-size:12px">#${v(C.operatorId)} · ${v(C.shift)}</span>`)}
+      ${infoRow('Job / Size', `${v(C.job)} <span style="${dim}">/ ${v(C.size)}</span>`)}
+      ${infoRow('Length (mm)', v(C.length))}
+      ${infoRow('Run Duration', `<span style="color:var(--blue)">${formatDuration(v(C.runDuration))}</span>`)}
+      <div class="counter-chips">
+        ${chip(v(C.counterPcs), 'Counter (pcs)', true)}${chip(v(C.counterM), 'Counter (m)')}
+        ${chip(v(C.targetQty), 'Base Qty')}${chip(v(C.extraQty), 'Extra Qty')}${chip(v(C.totalTargetQty), 'Total Target')}
+      </div>`;
+  } else if (kind === 'diecut') {
+    bodyHTML = `
+      ${infoRow('Operator', `${v(C.operator)} <span style="${dim};font-size:12px">#${v(C.operatorId)} · ${v(C.shift)}</span>`)}
+      ${infoRow('Work Order', `${v(C.job)} <span style="${dim}">/ ${v(C.size)}</span>`)}
+      ${infoRow('UPS / Die', `${v(C.length)} <span style="${dim}">/ ${v(C.dieCat)}</span>`)}
+      ${infoRow('Run Duration', `<span style="color:var(--blue)">${formatDuration(v(C.runDuration))}</span>`)}
+      ${infoRow('Setup Time', formatDuration(v(C.setup)))}
+      <div class="counter-chips">
+        ${chip(v(C.counterPcs), 'Cutting Qty (pcs)', true)}${chip(v(C.counterM), 'Cutting Sheets')}
+        ${chip(v(C.targetQty), 'Target Sheets')}${chip(v(C.extraQty), 'Extra Sheets')}${chip(v(C.totalTargetQty), 'Total Target')}
+      </div>`;
+  } else {
+    // Cut & Fold: shift based report
+    const rows = allRows[mid] || [];
+    const inP = P => r => { const t = new Date(r[C.timestamp]).getTime(); return t >= P.a && t < P.b; };
+    const todayQty = rows.filter(inP(periodInfo('day'))).reduce((s, r) => s + pcsOf(mid, r), 0);
+    const monthRows = rows.filter(inP(periodInfo('month')));
+    const monthQty = monthRows.reduce((s, r) => s + pcsOf(mid, r), 0);
+    const avgQty = monthRows.length ? Math.round(monthQty / monthRows.length) : 0;
+    bodyHTML = `
+      ${infoRow('Last Shift', `${v(C.shift)} <span style="${dim};font-size:12px">${row ? formatDate(row[C.timestamp]) + ' · ' + formatTime(row[C.timestamp]) : ''}</span>`)}
+      ${infoRow('Run Duration', `<span style="color:var(--blue)">${formatDuration(v(C.runDuration))}</span>`)}
+      <div class="counter-chips">
+        ${chip(row ? pcsOf(mid, row).toLocaleString() : '–', 'Last Shift Qty', true)}
+        ${chip(todayQty.toLocaleString(), 'Today (pcs)')}
+        ${chip(monthQty.toLocaleString(), 'This Month')}
+        ${chip(avgQty.toLocaleString(), 'Avg / Shift')}
+      </div>`;
+  }
+
+  const perHrNow = row ? (parseFloat(String(row[C.perHr]).replace(/,/g, '')) || 0) : 0;
+  const perHrPct = Math.round(perHrNow / TARGETS[mid].rate * 100);
+  const progressHTML = kind === 'cutfold' ? `
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="${dim}">Per Hour vs Target (${TARGETS[mid].rate.toLocaleString()})</span>
+          <span style="color:var(--green);font-weight:600">${perHrNow ? perHrPct + '%' : '–'}</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${Math.min(perHrPct, 100)}%"></div>
+        </div>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge-mini">
+          <canvas id="g-speed-${mid}" width="100" height="60"></canvas>
+          <div class="g-label">${cfg.speedLabel}</div>
+        </div>
+        <div class="gauge-mini">
+          <canvas id="g-perhr-${mid}" width="100" height="60"></canvas>
+          <div class="g-label">Per Hour Qty</div>
+        </div>
+      </div>` : `
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span style="${dim}">Progress</span>
+          <span style="color:var(--green);font-weight:600">${progress_pct}%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${progress_pct}%"></div>
+        </div>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge-mini">
+          <canvas id="g-speed-${mid}" width="100" height="60"></canvas>
+          <div class="g-label">${cfg.speedLabel}</div>
+        </div>
+        <div class="gauge-mini">
+          <canvas id="g-prog-${mid}" width="100" height="60"></canvas>
+          <div class="g-label">Progress %</div>
+        </div>
+      </div>`;
+
+  return `
+  <div class="machine-card status-${status}" id="card-${mid}" onclick="openMachineDashboard('${mid}',event)">
+    <div class="card-header">
+      <div class="machine-id">${cfg.title}</div>
+      <div class="status-badge ${badgeClass}">${badgeText}</div>
+    </div>
+    <div class="card-body">
+      ${bodyHTML}
+      ${progressHTML}
+      ${wastageHTML}
+      <div class="card-download">
+        <a class="dl-btn-mini" href="#" onclick="downloadMachineSheet(event, '${mid}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+          Download ${mid} Sheet (CSV)
+        </a>
+        <a class="dl-btn-mini" href="#" onclick="viewMachineSheet(event, '${mid}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          View ${mid} Sheet
+        </a>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ──────── Toggle wastage ────────
+function toggleWastage(mid) {
+  const el = document.getElementById(`wastage-${mid}`);
+  if (!el) return;
+  el.classList.toggle('open');
+  const btn = el.previousElementSibling;
+  btn.textContent = btn.textContent.replace(el.classList.contains('open') ? '▶' : '▼',
+                                             el.classList.contains('open') ? '▼' : '▶');
+}
+
+// ──────── Render dashboard ────────
+function renderDashboard() {
+  let running=0, idle=0, done=0, offline=0;
+  let html = '';
+
+  for (const mid of MACHINES) {
+    const row = allData[mid];
+    const s = getStatus(row);
+    if (s==='running') running++;
+    else if (s==='idle') idle++;
+    else if (s==='done') done++;
+    else offline++;
+    html += renderCard(mid, row);
+  }
+
+  document.getElementById('machine-grid').innerHTML = html;
+  document.getElementById('s-total').textContent   = MACHINES.length;
+  document.getElementById('s-running').textContent = running;
+  document.getElementById('s-idle').textContent    = idle;
+  document.getElementById('s-done').textContent    = done;
+  document.getElementById('s-offline').textContent = offline;
+
+  // Draw canvas gauges
+  for (const mid of MACHINES) {
+    const row = allData[mid];
+    const speed = row ? (parseFloat(row[C.speed]) || 0) : 0;
+    const pct   = row ? Math.min(Math.round((parseFloat(row[C.progress])||0)*100),100) : 0;
+    const csSpeed = document.getElementById(`g-speed-${mid}`);
+    const csProg  = document.getElementById(`g-prog-${mid}`);
+    if (csSpeed) drawGauge(csSpeed, speed, MACHINE_CFG[mid].speedMax || 50, cssVar('--accent'));
+    if (csProg)  drawGauge(csProg,  pct,  100, cssVar('--green'));
+    const csPer = document.getElementById(`g-perhr-${mid}`);
+    if (csPer) {
+      const ph = row ? (parseFloat(String(row[C.perHr]).replace(/,/g, '')) || 0) : 0;
+      drawGauge(csPer, ph, Math.max(TARGETS[mid].rate * 1.5, ph), cssVar('--green'));
+    }
+  }
+}
+
+// ──────── Build formatted header + rows for a single machine ────────
+function formatDate(val) {
+  if (val === undefined || val === null || val === '') return '';
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return String(val);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
+}
+
+function formatTime(val) {
+  if (val === undefined || val === null || val === '') return '';
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return String(val);
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
+}
+
+// column spec: [label, index | function(row)]
+const dur = idx => r => formatDuration(r[idx]);
+const progCol = r => r[C.progress] === '' ? '' : Math.round((parseFloat(r[C.progress]) || 0) * 100) + '%';
+const COLS = {
+  flexo: [
+    ['Date', r => formatDate(r[C.timestamp])], ['Time', r => formatTime(r[C.timestamp])],
+    ['Machine ID', C.machine], ['Operator', C.operator], ['Operator ID', C.operatorId], ['Shift', C.shift],
+    ['Job', C.job], ['Size', C.size], ['Length(mm)', C.length], ['Target Qty', C.targetQty], ['Extra Qty', C.extraQty],
+    ['Total Target Qty', C.totalTargetQty], ['Counter(m)', C.counterM], ['Counter(pcs)', C.counterPcs],
+    ['Progress', progCol], ['Speed(0-50)', C.speed], ['Run Duration', dur(C.runDuration)], ['Status', C.status],
+    ...LOSS_CODES.map(c => [c, dur(C[c])])
+  ],
+  diecut: [
+    ['Date', r => formatDate(r[C.timestamp])], ['Time', r => formatTime(r[C.timestamp])],
+    ['Machine ID', C.machine], ['Operator', C.operator], ['Operator ID', C.operatorId], ['Shift', C.shift],
+    ['Work Order No.', C.job], ['Process', C.size], ['UPS', C.length],
+    ['Target Cutting Sheets', C.targetQty], ['Extra Qty', C.extraQty], ['Total Target Sheets', C.totalTargetQty],
+    ['Cutting Sheets', C.counterM], ['Cutting Qty (Pcs)', C.counterPcs], ['Progress', progCol],
+    ['Avg Speed', C.speed], ['Run Duration', dur(C.runDuration)], ['Status', C.status],
+    ['Die Category', C.dieCat], ['Setup Time', dur(C.setup)],
+    ...LOSS_DIECUT.map(c => [c, dur(C[c])])
+  ],
+  cutfold: [
+    ['Date', r => formatDate(r[C.timestamp])], ['Update Time', r => formatTime(r[C.timestamp])],
+    ['Shift', C.shift], ['Machine ID', C.machine], ['Run Time', dur(C.runDuration)], ['Cutting Qty', C.counterPcs],
+    ['Per Hour Cutting Qty', C.perHr], ['Machine Speed', C.speed], ['M/C Status', C.status]
+  ]
+};
+// columns shared by every machine (used for the combined download)
+const COMMON_COLS = [
+  ['Date', r => formatDate(r[C.timestamp])], ['Time', r => formatTime(r[C.timestamp])],
+  ['Machine ID', C.machine], ['Operator', C.operator], ['Shift', C.shift], ['Job / Work Order', C.job],
+  ['Output (pcs)', C.counterPcs], ['Progress', progCol], ['Run Duration', dur(C.runDuration)], ['Status', C.status]
+];
+const cellOf = (spec, r) => { const x = spec[1]; const val = typeof x === 'function' ? x(r) : r[x]; return val === undefined || val === null ? '' : val; };
+const quote = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+function getMachineSheetRows(mid, cols) {
+  const spec = cols || COLS[kindOf(mid)];
+  return (allRows[mid] || []).map(r => spec.map(s => cellOf(s, r)));
+}
+
+// ──────── Download: single machine's Google Sheet data ────────
+function downloadMachineSheet(e, mid) {
+  e.preventDefault();
+  const spec = COLS[kindOf(mid)];
+  const rows = [spec.map(s => s[0]), ...getMachineSheetRows(mid).map(r => r.map(quote))];
+  downloadCSV(rows, `${mid}_sheet_data.csv`);
+}
+
+// ──────── Convert a 0-based column index to spreadsheet letters (A, B, ... Z, AA...) ────────
+function colLetter(idx) {
+  let s = '';
+  idx++;
+  while (idx > 0) {
+    const rem = (idx - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    idx = Math.floor((idx - 1) / 26);
+  }
+  return s;
+}
+
+// ──────── View: open a Google-Sheet-style modal for one machine ────────
+function viewMachineSheet(e, mid) {
+  e.preventDefault();
+  const dataRows = getMachineSheetRows(mid);
+  const SHEET_HEADERS = COLS[kindOf(mid)].map(s => s[0]);
+  const colCount = SHEET_HEADERS.length;
+
+  let html = '<thead><tr><th class="row-num"></th>';
+  for (let c = 0; c < colCount; c++) html += `<th>${colLetter(c)}</th>`;
+  html += '</tr><tr><th class="row-num">1</th>';
+  for (let c = 0; c < colCount; c++) html += `<th>${SHEET_HEADERS[c]}</th>`;
+  html += '</tr></thead><tbody>';
+
+  dataRows.forEach((row, i) => {
+    html += `<tr><th class="row-num">${i + 2}</th>`;
+    for (let c = 0; c < colCount; c++) {
+      const cellVal = row[c] !== undefined && row[c] !== null ? row[c] : '';
+      html += `<td>${cellVal}</td>`;
+    }
+    html += '</tr>';
+  });
+  html += '</tbody>';
+
+  document.getElementById('sheet-table').innerHTML = html;
+  document.getElementById('sheet-modal-title-text').textContent = `${mid} — Sheet Data`;
+  document.getElementById('sheet-modal-dl-btn').onclick = (ev) => downloadMachineSheet(ev, mid);
+  document.getElementById('sheet-modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheetModal() {
+  document.getElementById('sheet-modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+
+let _detailMachine=null,_detailPeriod='day',_detailOffset=0,_detailChart=null;
+function openMachineDashboard(mid,event){if(event&&event.target.closest('a,.wastage-toggle'))return;_detailMachine=mid;_detailPeriod='day';_detailOffset=0;document.getElementById('machine-detail-overlay').classList.add('open');document.body.style.overflow='hidden';renderMachineDashboard();}
+function closeMachineDashboard(){document.getElementById('machine-detail-overlay').classList.remove('open');document.body.style.overflow='';if(_detailChart){_detailChart.destroy();_detailChart=null;}}
+function setMachinePeriod(p){_detailPeriod=p;_detailOffset=0;renderMachineDashboard();}
+function moveMachinePeriod(n){_detailOffset=Math.max(0,_detailOffset+n);renderMachineDashboard();}
+function setMachineShift(v){_shift=v;renderMachineDashboard();}
+function renderMachineDashboard(){
+ if(!_detailMachine)return;if(_detailChart){_detailChart.destroy();_detailChart=null;}
+ const mid=_detailMachine,T=TARGETS[mid],cfg=MACHINE_CFG[mid],P=periodInfo(_detailPeriod,_detailOffset);
+ const g=agg(mid,P.a,P.b,true),prevP=prevPeriod(_detailPeriod,P),prev=agg(mid,prevP.a,prevP.b).out;
+ const target=T.rate*g.run/3600,perf=target>0?g.out/target*100:null,rate=g.run>0?g.out/(g.run/3600):0;
+ const elapsed=Math.max((Math.min(P.now,P.b)-P.a)/36e5,1/60),avail=Math.min(100,g.run/3600/elapsed*100),delta=prev>0?(g.out-prev)/prev*100:null;
+ const rows=(allRows[mid]||[]).filter(r=>{const t=new Date(r[C.timestamp]).getTime();return t>=P.a&&t<P.b&&(_shift==='all'||shiftName(r[C.shift])===_shift);}).sort((a,b)=>new Date(b[C.timestamp])-new Date(a[C.timestamp]));
+ const operators={};rows.forEach(r=>{const n=r[C.operator]||'Unknown';if(!operators[n])operators[n]={out:0,run:0,count:0};operators[n].out+=outOf(mid,r);operators[n].run+=hmsToSec(formatDuration(r[C.runDuration]));operators[n].count++;});
+ const ops=Object.entries(operators).sort((a,b)=>b[1].out-a[1].out),loss=kindOf(mid)==='cutfold'?null:lossStats(mid,P);
+ document.getElementById('md-title').textContent=cfg.title+' · '+mid;
+ document.getElementById('md-subtitle').textContent=P.label+' · '+P.sub+' · Status: '+(allData[mid]?.[C.status]||'No data');
+ document.getElementById('md-filter').innerHTML=`${['hour','day','week','month','year'].map(x=>`<button class="${_detailPeriod===x?'active':''}" onclick="setMachinePeriod('${x}')">${x.toUpperCase()}</button>`).join('')}<button onclick="moveMachinePeriod(1)">◀ Older</button><button onclick="moveMachinePeriod(-1)" ${_detailOffset===0?'disabled':''}>Newer ▶</button><button onclick="_detailOffset=0;renderMachineDashboard()">Current</button>${['all','Day','Night'].map(x=>`<button class="${_shift===x?'active':''}" onclick="setMachineShift('${x}')">${x==='all'?'All shifts':x+' shift'}</button>`).join('')}`;
+ const opHtml=ops.length?`<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Operator</th><th>Records</th><th>Output</th><th>Run Time</th><th>Output / Run Hr</th></tr></thead><tbody>${ops.map(([n,x])=>`<tr><td>${n}</td><td>${x.count}</td><td>${fN(x.out)} ${T.unit}</td><td>${fDur(x.run)}</td><td>${x.run?fN(x.out/(x.run/3600)):'–'}</td></tr>`).join('')}</tbody></table></div>`:'No operator data.';
+ const recHtml=rows.length?`<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Date / Time</th><th>Operator</th><th>Shift</th><th>Job / Work Order</th><th>Output</th><th>Run Time</th><th>Status</th></tr></thead><tbody>${rows.slice(0,25).map(r=>`<tr><td>${formatDate(r[C.timestamp])} ${formatTime(r[C.timestamp])}</td><td>${r[C.operator]||'–'}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job]||'–'}</td><td>${fN(outOf(mid,r))} ${T.unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status]||'–'}</td></tr>`).join('')}</tbody></table></div>`:'No production records.';
+ const lossHtml=loss?`<div class="md-panel"><h3>LOSS / WASTAGE ANALYSIS</h3>${loss.list.length?loss.list.slice(0,8).map(([c,v])=>`<div class="ls-row"><span class="ls-c">${c}</span><div class="ls-b"><i style="width:${loss.tot?v/loss.tot*100:0}%"></i></div><span class="ls-v">${fDur(v)}</span></div>`).join(''):'No loss recorded.'}</div>`:'';
+ document.getElementById('md-content').innerHTML=`<div class="md-kpis"><div class="md-kpi"><strong>${fN(g.out)}</strong><span>Total Output (${T.unit})</span></div><div class="md-kpi"><strong>${perf==null?'–':perf.toFixed(1)+'%'}</strong><span>Performance vs Target</span></div><div class="md-kpi"><strong>${fN(target)}</strong><span>Target at Run Time</span></div><div class="md-kpi"><strong>${fDur(g.run)}</strong><span>Total Run Time</span></div><div class="md-kpi"><strong>${fN(rate)}</strong><span>${T.unit} / Run Hour</span></div><div class="md-kpi"><strong>${avail.toFixed(1)}%</strong><span>Availability</span></div></div><div class="md-panel"><h3>PRODUCTION TREND · OUTPUT VS TARGET</h3><div class="md-chart"><canvas id="md-production-chart"></canvas></div></div><div class="md-kpis"><div class="md-kpi"><strong>${delta==null?'–':(delta>=0?'+':'')+delta.toFixed(1)+'%'}</strong><span>Vs Previous ${prevP.name}</span></div><div class="md-kpi"><strong>${rows.length}</strong><span>Production Records</span></div></div><div class="md-panel"><h3>OPERATOR PERFORMANCE</h3>${opHtml}</div>${lossHtml}<div class="md-panel"><h3>RECENT PRODUCTION RECORDS</h3>${recHtml}</div>`;
+ const labels=P.bk.map(x=>x.l),points=P.bk.map(x=>agg(mid,x.s,x.e)),canvas=document.getElementById('md-production-chart');
+ if(canvas&&typeof Chart!=='undefined')_detailChart=new Chart(canvas,{data:{labels,datasets:[{type:'bar',label:'Output ('+T.unit+')',data:points.map(x=>Math.round(x.out)),backgroundColor:cssVar('--blue'),borderRadius:4},{type:'line',label:'Target at run time',data:points.map(x=>Math.round(T.rate*x.run/3600)),borderColor:cssVar('--green'),borderDash:[5,4],borderWidth:2,pointRadius:2,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:cssVar('--text-dim')}}},scales:{x:{ticks:{color:cssVar('--text-dim')},grid:{display:false}},y:{beginAtZero:true,ticks:{color:cssVar('--text-dim')},grid:{color:cssVar('--border')}}}}});
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheetModal();
+});
+
+// ──────── Download: CSV from Sheet data (all machines, common columns) ────────
+function downloadSheet(e) {
+  e.preventDefault();
+  let rows = [COMMON_COLS.map(s => s[0])];
+  for (const mid of MACHINES) {
+    for (const r of getMachineSheetRows(mid, COMMON_COLS)) rows.push(r.map(quote));
+  }
+  downloadCSV(rows, 'factory_sheet_data.csv');
+}
+
+// ──────── Download: Dashboard summary report ────────
+function downloadReport(e) {
+  e.preventDefault();
+  const headers = ['Machine','Machine ID','Status','Operator','Shift','Job / Work Order','Last Output (pcs)','Progress%','Run Duration','Last Update'];
+  let rows = [headers];
+  for (const mid of MACHINES) {
+    const row = allData[mid];
+    if (!row) { rows.push([nameOf(mid), mid, 'Offline', '–','–','–','–','–','–','–'].map(quote)); continue; }
+    rows.push([
+      nameOf(mid), mid, row[C.status], row[C.operator] || '–', row[C.shift], row[C.job] || '–',
+      row[C.counterPcs], row[C.progress] === '' ? '–' : Math.round((parseFloat(row[C.progress]) || 0) * 100) + '%',
+      formatDuration(row[C.runDuration]), formatDate(row[C.timestamp]) + ' ' + formatTime(row[C.timestamp])
+    ].map(quote));
+  }
+  downloadCSV(rows, 'factory_dashboard_report.csv');
+}
+
+function downloadCSV(rows, filename) {
+  const csv = rows.map(r => Array.isArray(r) ? r.join(',') : r).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+
+// ──────── Auto refresh every 30s ────────
+fetchAll();
+setInterval(fetchAll, 30000);
+
+// ══════════════════════════════════════════════
+//  DASHBOARD - This Hour / Day / Week / Month / Quarter / Year
+// ══════════════════════════════════════════════
+// Real production targets per RUN-HOUR (change here if the standard changes)
+const TARGETS = {
+  PM00201: { rate: 5600, unit: 'pcs' },
+  PM00134: { rate: 600, unit: 'sheets' },
+  PM00098: { rate: 4687, unit: 'pcs' }
+};
+const PER = [['hour','This Hour'],['day','This Day'],['week','This Week'],['month','This Month'],['quarter','This Quarter'],['year','This Year']];
+let _dp = 'day', _ch = [], _off = 0, _shift = 'all', _hm = 'PM00201';
+const SEG = {};
+const fN = n => Math.round(n || 0).toLocaleString('en-US');
+const fDur = s => `${Math.floor(s / 3600)}h ${p2(Math.floor(s % 3600 / 60))}m`;
+const tone = p => p == null ? 'var(--text-dim)' : p >= 100 ? 'var(--green)' : p >= 85 ? '#f5a524' : 'var(--red)';
+const toneC = p => p == null ? cssVar('--muted') : p >= 100 ? cssVar('--green') : p >= 85 ? '#f5a524' : cssVar('--red');
+const shiftName = s => { s = String(s || '').trim(); return /^(a|day)$/i.test(s) ? 'Day' : /^(b|night)$/i.test(s) ? 'Night' : (s || 'n/a'); };
+// output measure per machine: die cutting counts sheets, the others count pcs
+const outOf = (mid, r) => kindOf(mid) === 'diecut' ? (parseFloat(String(r[C.counterM]).replace(/,/g, '')) || 0) : pcsOf(mid, r);
+
+// Each record = one run interval ending at its timestamp. Output is spread evenly over that interval,
+// so hourly / daily buckets get their fair share.
+function buildSegments() {
+  MACHINES.forEach(mid => {
+    SEG[mid] = (allRows[mid] || []).map(r => {
+      const e = new Date(r[C.timestamp]).getTime(), run = hmsToSec(String(r[C.runDuration] || '')) * 1000;
+      return { s: e - Math.max(run, 1000), e, run, out: outOf(mid, r), sh: shiftName(r[C.shift]) };
+    }).filter(g => !isNaN(g.e));
+  });
+}
+function agg(mid, a, b, byShift, shf = _shift) {
+  let out = 0, run = 0; const sh = {};
+  for (const g of SEG[mid] || []) {
+    const o = Math.min(g.e, b) - Math.max(g.s, a);
+    if (o <= 0 || (shf !== 'all' && g.sh !== shf)) continue;
+    const f = o / (g.e - g.s);
+    out += g.out * f; run += g.run * f / 1000;
+    if (byShift) { const z = sh[g.sh] || (sh[g.sh] = { out: 0, run: 0 }); z.out += g.out * f; z.run += g.run * f / 1000; }
+  }
+  return { out, run, sh };
+}
+
+const BD = 6 * 36e5;      // Bangladesh time = UTC+6 (no daylight saving)
+const DAY_START = 6;       // production day runs 6:00 AM to 6:00 AM
+const bdMake = (y, mo, d, h = 0, mi = 0) => Date.UTC(y, mo, d, h, mi) - BD;
+const bdFmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { ...o, timeZone: 'Asia/Dhaka' });
+const bdH = t => new Date(t + BD).getUTCHours();
+const hLab = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+
+function periodInfo(p, sh = 0) {
+  const nowT = Date.now(), S = DAY_START, DAY = 864e5, bk = [];
+  const base = new Date(nowT + BD - S * 36e5);   // shifted so a production day behaves like a calendar day
+  let y = base.getUTCFullYear(), mo = base.getUTCMonth(), d = base.getUTCDate();
+  if (p === 'day') d -= sh; else if (p === 'week') d -= 7 * sh; else if (p === 'month') mo -= sh; else if (p === 'quarter') mo -= 3 * sh; else if (p === 'year') y -= sh;
+  const nd = new Date(Date.UTC(y, mo, d)); y = nd.getUTCFullYear(); mo = nd.getUTCMonth(); d = nd.getUTCDate();
+  const add = (s, e, l) => bk.push({ s, e, l });
+  let a, b, label, sub, kind;
+  if (p === 'hour') {
+    a = Math.floor((nowT + BD) / 36e5) * 36e5 - BD - sh * 36e5; b = a + 36e5;
+    const h = bdH(a);
+    label = `${hLab(h)} – ${hLab((h + 1) % 24)}`; sub = bdFmt(a, { day: 'numeric', month: 'long', year: 'numeric' }); kind = '10-minute';
+    for (let i = 0; i < 6; i++) add(a + i * 6e5, a + (i + 1) * 6e5, `${h % 12 || 12}:${p2(i * 10)} ${h < 12 ? 'AM' : 'PM'}`);
+  } else if (p === 'day') {
+    a = bdMake(y, mo, d, S); b = a + DAY;
+    label = bdFmt(a, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    sub = `Production day: ${hLab(S)} to ${hLab(S)} next day · Day + Night shift`; kind = 'Hourly';
+    for (let i = 0; i < 24; i++) add(a + i * 36e5, a + (i + 1) * 36e5, hLab(bdH(a + i * 36e5)));
+  } else if (p === 'week') {
+    const off = (base.getUTCDay() + 1) % 7;   // week runs Saturday to Friday
+    a = bdMake(y, mo, d - off, S); b = a + 7 * DAY;
+    label = `${bdFmt(a, { day: 'numeric', month: 'short' })} – ${bdFmt(b - DAY, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    sub = `Saturday to Friday · each day ${hLab(S)} to ${hLab(S)}`; kind = 'Daily';
+    for (let i = 0; i < 7; i++) add(a + i * DAY, a + (i + 1) * DAY, bdFmt(a + i * DAY, { weekday: 'short', day: 'numeric' }));
+  } else if (p === 'month') {
+    a = bdMake(y, mo, 1, S); b = bdMake(y, mo + 1, 1, S);
+    label = bdFmt(a, { month: 'long', year: 'numeric' }); sub = `Day by day · each day ${hLab(S)} to ${hLab(S)}`; kind = 'Daily';
+    for (let i = 1; i <= new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); i++) add(bdMake(y, mo, i, S), bdMake(y, mo, i + 1, S), String(i));
+  } else if (p === 'quarter') {
+    const q = Math.floor(mo / 3); a = bdMake(y, q * 3, 1, S); b = bdMake(y, q * 3 + 3, 1, S);
+    label = `Q${q + 1} ${y}`; sub = bdFmt(a, { month: 'long' }) + ' – ' + bdFmt(b - DAY, { month: 'long' }); kind = 'Weekly';
+    for (let s = a; s < b; s += 7 * DAY) add(s, Math.min(s + 7 * DAY, b), bdFmt(s, { day: 'numeric', month: 'short' }));
+  } else {
+    a = bdMake(y, 0, 1, S); b = bdMake(y + 1, 0, 1, S); label = String(y); sub = 'Month by month'; kind = 'Monthly';
+    for (let i = 0; i < 12; i++) add(bdMake(y, i, 1, S), bdMake(y, i + 1, 1, S), bdFmt(bdMake(y, i, 1, S), { month: 'short' }));
+  }
+  return { a, b, bk: bk.filter(x => x.s <= nowT), label, sub, kind, now: nowT };
+}
+
+// Optional: give loss codes real names, e.g. { L1: 'Job change', L2: 'Plate change' }
+const LOSS_NAMES = {};
+
+// loss time per code for rows recorded inside the period
+function lossStats(mid, P) {
+  const codes = kindOf(mid) === 'diecut' ? LOSS_DIECUT : LOSS_CODES, sums = {}; let tot = 0;
+  (allRows[mid] || []).forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime(); if (t < P.a || t >= P.b || (_shift !== 'all' && shiftName(r[C.shift]) !== _shift)) return;
+    codes.forEach(c => { const v = hmsToSec(String(r[C[c]] || '')); if (v > 0) { sums[c] = (sums[c] || 0) + v; tot += v; } });
+  });
+  return { list: Object.entries(sums).sort((x, y) => y[1] - x[1]), tot };
+}
+
+// same-length slice of the previous period (like-for-like comparison)
+function prevPeriod(p, P) {
+  const S = DAY_START, DAY = 864e5, el = Math.max(0, Math.min(P.now, P.b) - P.a);
+  const x = new Date(P.a + BD - S * 36e5), y = x.getUTCFullYear(), mo = x.getUTCMonth();
+  const a = p === 'hour' ? P.a - 36e5 : p === 'day' ? P.a - DAY : p === 'week' ? P.a - 7 * DAY
+    : p === 'month' ? bdMake(y, mo - 1, 1, S) : p === 'quarter' ? bdMake(y, Math.floor(mo / 3) * 3 - 3, 1, S) : bdMake(y - 1, 0, 1, S);
+  return { a, b: Math.min(a + el, P.a), name: { hour: 'previous hour', day: 'yesterday', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[p] };
+}
+
+
+
+function goP(n) { _off = Math.max(0, _off + n); renderDash(); }
+function goCur() { _off = 0; renderDash(); }
+function setShift(x) { _shift = x; renderDash(); }
+function setHm(mid) { _hm = mid; renderDash(); }
+// jump to the period that contains a chosen calendar date
+function jumpTo(v) {
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return;
+  const ts = bdMake(+m[1], +m[2] - 1, +m[3], DAY_START + 1);
+  _off = 0;
+  for (let k = 0; k < 4000; k++) { if (ts >= periodInfo(_dp, k).a) { _off = k; break; } }
+  renderDash();
+}
+// operators: names are matched ignoring vowels and case, so Rafiqul / rfiqul count as one person
+const opKey = n => String(n || '').toLowerCase().replace(/[^a-z]/g, '').replace(/[aeiou]/g, '');
+function opStats(P) {
+  const G = {};
+  MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => (allRows[mid] || []).forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime();
+    if (t < P.a || t >= P.b || (_shift !== 'all' && shiftName(r[C.shift]) !== _shift)) return;
+    const nm = String(r[C.operator] || '').trim(), key = opKey(nm); if (!key) return;
+    const g = G[mid + key] || (G[mid + key] = { mid, names: {}, run: 0, out: 0, n: 0 });
+    g.names[nm] = (g.names[nm] || 0) + 1; g.run += hmsToSec(String(r[C.runDuration] || '')); g.out += outOf(mid, r); g.n++;
+  }));
+  return Object.values(G).filter(g => g.run >= 1800).map(g => {
+    const nm = Object.entries(g.names).sort((x, y) => y[1] - x[1])[0][0], T = TARGETS[g.mid];
+    return { ...g, name: nm.charAt(0).toUpperCase() + nm.slice(1), perf: g.out / (T.rate * g.run / 3600) * 100, rate: g.out / (g.run / 3600) };
+  }).sort((x, y) => y.perf - x.perf);
+}
+// jobs: the latest record of each job inside the period
+function jobStats(P) {
+  const J = {};
+  MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => (allRows[mid] || []).forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime(), job = String(r[C.job] || '').trim();
+    if (!job || t < P.a || t >= P.b || (_shift !== 'all' && shiftName(r[C.shift]) !== _shift)) return;
+    const k = mid + '|' + job;
+    if (!J[k] || t >= J[k].t) J[k] = { mid, job, t, ts: r[C.timestamp], out: pcsOf(mid, r), tgt: tgtOf(mid, r), run: r[C.runDuration], status: r[C.status] };
+  }));
+  return Object.values(J).sort((x, y) => y.t - x.t);
+}
+// one-page PDF report: switch to a light print theme, redraw the charts, then open the print dialog
+function printReport() {
+  document.documentElement.classList.add('pp'); renderDash();
+  setTimeout(() => window.print(), 400);
+}
+window.addEventListener('afterprint', () => { if (document.documentElement.classList.contains('pp')) { document.documentElement.classList.remove('pp'); renderDash(); } });
+
+// swipe left / right (or arrow keys) to move between This Hour ... This Year
+function tabStep(n) {
+  const j = PER.findIndex(x => x[0] === _dp) + n;
+  if (j < 0 || j >= PER.length) return;
+  switchTab(PER[j][0], n);
+}
+function slideAnim(dir) {
+  const el = document.getElementById('dash-body'); if (!el) return;
+  el.classList.remove('sw-next', 'sw-prev'); void el.offsetWidth; el.classList.add(dir > 0 ? 'sw-next' : 'sw-prev');
+}
+(function () {
+  const ov = document.getElementById('analytics-hub-overlay'); let x0 = 0, y0 = 0, ok = false;
+  ov.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY;
+    ok = e.touches.length === 1 && !e.target.closest('.dm-tw, .sum-tabs, input');
+  }, { passive: true });
+  ov.addEventListener('touchend', e => {
+    if (!ok) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) tabStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('analytics-hub-overlay').classList.contains('open') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') tabStep(1); else if (e.key === 'ArrowLeft') tabStep(-1);
+});
+
+let _dd = null;
+// Download the currently selected Dashboard tab as an Excel file
+function exportDashExcel() {
+  if (typeof XLSX === 'undefined') { alert('Excel library could not load. Check the internet connection and try again.'); return; }
+  if (!_dd) return;
+  const { P, M } = _dd, r1 = n => Math.round((n || 0) * 10) / 10, hr = s => Math.round(s / 36) / 100;
+  const tab = PER.find(x => x[0] === _dp)[1];
+  const wb = XLSX.utils.book_new();
+  const add = (name, rows, widths) => {
+    const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w }));
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  };
+  add('Summary', [
+    [`Dashboard - ${tab}`, P.label], ['Exported (Bangladesh time)', new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })], [],
+    ['Machine', 'Unit', 'Target / hr', 'Output', 'Target for run time', 'Performance %', 'Run time (h)', 'Availability %', 'Output per run-hr'],
+    ...M.map(m => [nameOf(m.mid), m.T.unit, m.T.rate, Math.round(m.g.out), Math.round(m.target), m.perf == null ? '' : r1(m.perf), hr(m.g.run), r1(m.avail), Math.round(m.rate)])
+  ], [30, 8, 12, 12, 20, 14, 12, 14, 16]);
+  const sh = [['Machine', 'Shift', 'Unit', 'Output', 'Run time (h)', 'Output per run-hr', 'Target for run time', 'Performance %']];
+  M.forEach(m => Object.entries(m.g.sh).sort().forEach(([s, z]) => {
+    const t = m.T.rate * z.run / 3600;
+    sh.push([nameOf(m.mid), s, m.T.unit, Math.round(z.out), hr(z.run), z.run > 0 ? Math.round(z.out / (z.run / 3600)) : '', Math.round(t), t > 0 ? r1(z.out / t * 100) : '']);
+  }));
+  add('Shift Production', sh, [30, 10, 8, 12, 14, 18, 20, 14]);
+  const tr = [['Period', 'From', ...M.flatMap(m => [`${m.mid} Output (${m.T.unit})`, `${m.mid} Target @ run time`, `${m.mid} Performance %`])]];
+  P.bk.forEach((k, i) => tr.push([k.l, new Date(k.s).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }), ...M.flatMap(m => {
+    const x = m.series[i]; return [Math.round(x.out), Math.round(x.tgt), x.tgt > 0 ? r1(x.out / x.tgt * 100) : ''];
+  })]));
+  add('Trend', tr, [12, 20, ...M.flatMap(() => [20, 22, 20])]);
+  const ls = [['Machine', 'Loss code', 'Reason', 'Loss time (h)', 'Share of machine loss %']];
+  MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => { const L = lossStats(mid, P); L.list.forEach(([c, v]) => ls.push([nameOf(mid), c, LOSS_NAMES[c] || '', hr(v), r1(v / L.tot * 100)])); });
+  add('Loss', ls, [30, 10, 24, 14, 22]);
+  add('Operators', [['Operator', 'Machine', 'Records', 'Run time (h)', 'Output', 'Per run-hr', 'Performance %'], ...opStats(P).map(g => [g.name, g.mid, g.n, hr(g.run), Math.round(g.out), Math.round(g.rate), r1(g.perf)])], [18, 12, 10, 14, 12, 12, 16]);
+  add('Jobs', [['Machine', 'Job', 'Output (pcs)', 'Target (pcs)', 'Done %', 'Run Duration', 'Status', 'Last update'], ...jobStats(P).map(j => [j.mid, j.job, Math.round(j.out), Math.round(j.tgt), j.tgt > 0 ? r1(j.out / j.tgt * 100) : '', formatDuration(j.run), j.status || '', formatDate(j.ts) + ' ' + formatTime(j.ts)])], [12, 18, 14, 14, 10, 14, 18, 24]);
+  const rec = [];
+  MACHINES.forEach(mid => (allRows[mid] || []).forEach(r => { const t = new Date(r[C.timestamp]).getTime(); if (t >= P.a && t < P.b && (_shift === 'all' || shiftName(r[C.shift]) === _shift)) rec.push({ mid, r, t }); }));
+  rec.sort((x, y) => y.t - x.t);
+  add('Records', [['Date', 'Time', 'Machine', 'Operator', 'Shift', 'Job / Work Order', 'Output', 'Unit', 'Run Duration', 'Status'],
+    ...rec.map(({ mid, r }) => [formatDate(r[C.timestamp]), formatTime(r[C.timestamp]), mid, r[C.operator] || '', shiftName(r[C.shift]), r[C.job] || '', Math.round(outOf(mid, r)), TARGETS[mid].unit, formatDuration(r[C.runDuration]), r[C.status] || ''])
+  ], [16, 12, 10, 16, 8, 18, 10, 8, 14, 18]);
+  const d = new Date(Date.now() + BD);
+  XLSX.writeFile(wb, `Dashboard_${_dp}_${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}.xlsx`);
+}
+
+function openAnalyticsHub(tab) {
+  document.getElementById('analytics-hub-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  switchTab(tab || 'day');
+}
+function closeAnalyticsHub() {
+  document.getElementById('analytics-hub-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function switchTab(p, dir = 0) { _dp = p; _off = 0; renderDash(); if (dir) slideAnim(dir); }
+
+function renderDash() {
+  _ch.forEach(c => c.destroy()); _ch = [];
+  document.getElementById('dash-tabs').innerHTML = PER.map(([k, t]) =>
+    `<button class="sum-tab${k === _dp ? ' active' : ''}" onclick="switchTab('${k}')">${t}</button>`).join('');
+  const at = document.querySelector('#dash-tabs .active');
+  if (at && at.scrollIntoView) at.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const P = periodInfo(_dp, _off);
+  const elapsedH = Math.max((Math.min(P.now, P.b) - P.a) / 36e5, 1 / 60);
+  const PV = prevPeriod(_dp, P);
+  const M = MACHINES.map(mid => {
+    const T = TARGETS[mid], g = agg(mid, P.a, P.b, true), target = T.rate * g.run / 3600;
+    return { mid, T, g, target, prev: agg(mid, PV.a, PV.b).out, perf: target > 0 ? g.out / target * 100 : null,
+      rate: g.run > 0 ? g.out / (g.run / 3600) : 0, avail: Math.min(100, g.run / 3600 / elapsedH * 100),
+      series: P.bk.map(k => { const x = agg(mid, k.s, k.e); return { out: x.out, run: x.run, tgt: T.rate * x.run / 3600 }; }) };
+  });
+  _dd = { P, M };
+  const withData = M.filter(m => m.perf != null);
+  const avgPerf = withData.length ? withData.reduce((s, m) => s + m.perf, 0) / withData.length : null;
+  const best = withData.slice().sort((x, y) => y.perf - x.perf)[0];
+  const running = MACHINES.filter(mid => getStatus(allData[mid]) === 'running').length;
+  const dateVal = new Date(P.a + BD).toISOString().slice(0, 10);
+  let h = `<div class="print-only dm-ptitle">Factory Production Report · generated ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh time)${_shift !== 'all' ? ' · ' + _shift + ' shift only' : ''}</div><div class="dm-head"><b>${P.label}</b><div>${P.sub}${_shift !== 'all' ? ' · ' + _shift + ' shift only' : ''}</div></div>`;
+  h += `${'ontouchstart' in window ? '<div class="dm-hint">‹ swipe left / right to change tab ›</div>' : ''}<div class="dm-ctl"><button onclick="goP(1)">◀</button>${_dp !== 'hour' ? `<input type="date" value="${dateVal}" onchange="jumpTo(this.value)">` : ''}<button onclick="goP(-1)" ${_off === 0 ? 'disabled' : ''}>▶</button>${_off > 0 ? '<button onclick="goCur()">Current</button>' : ''}<span class="dm-sp"></span>${['all', 'Day', 'Night'].map(x => `<button class="${_shift === x ? 'on' : ''}" onclick="setShift('${x}')">${x === 'all' ? 'All shifts' : x + ' shift'}</button>`).join('')}</div>`;
+
+  h += `<div class="kpi-row">
+    <div class="kpi-card ${avgPerf == null ? 'blue' : avgPerf >= 100 ? 'green' : avgPerf >= 85 ? 'orange' : 'red'}"><div class="kpi-val">${avgPerf == null ? '–' : avgPerf.toFixed(0) + '%'}</div><div class="kpi-lbl">Avg Performance</div></div>
+    <div class="kpi-card blue"><div class="kpi-val">${running} / ${MACHINES.length}</div><div class="kpi-lbl">Running Now</div></div>
+    <div class="kpi-card purple"><div class="kpi-val">${fDur(M.reduce((s, m) => s + m.g.run, 0))}</div><div class="kpi-lbl">Total Run Time</div></div>
+    <div class="kpi-card yellow"><div class="kpi-val" style="font-size:18px">${best ? best.mid : '–'}</div><div class="kpi-lbl">Best Performer${best ? ' · ' + best.perf.toFixed(0) + '%' : ''}</div></div>
+  </div>`;
+
+  h += `<div><div class="sum-section-title">🏭 Machine-wise Production vs Target</div><div class="dm-grid">` + M.map(m => {
+    const v = m.perf == null ? 'No production in this period' : m.perf >= 100 ? `▲ ${(m.perf - 100).toFixed(0)}% above target speed` : `▼ ${(100 - m.perf).toFixed(0)}% below target speed`;
+    const dl = m.prev > 0 ? (m.g.out - m.prev) / m.prev * 100 : null;
+    const cmp = dl == null ? `No data in ${PV.name}` : `${dl >= 0 ? '▲' : '▼'} ${Math.abs(dl).toFixed(0)}% vs ${PV.name}${P.now < P.b ? ' (same time)' : ''} · ${fN(m.prev)}`;
+    return `<div class="dm-card" style="--tone:${tone(m.perf)}">
+      <div class="dm-top"><b>${nameOf(m.mid)}</b><span class="dm-tg">Target ${fN(m.T.rate)} ${m.T.unit}/hr</span></div>
+      <div class="dm-out"><span>${fN(m.g.out)} <small>${m.T.unit}</small></span><em>${m.perf == null ? '–' : m.perf.toFixed(0) + '%'}</em></div>
+      <div class="dm-sub">Target for run time: ${fN(m.target)} ${m.T.unit}</div>
+      <div class="dm-bar"><i style="width:${Math.min(m.perf || 0, 100)}%"></i></div>
+      <div class="dm-verdict">${v}</div>
+      <div class="dm-cmp" style="color:${dl == null ? 'var(--text-dim)' : dl >= 0 ? 'var(--green)' : 'var(--red)'}">${cmp}</div>
+      <div class="dm-stats"><div><b>${fN(m.rate)}</b><span>${m.T.unit} / run-hr</span></div><div><b>${fDur(m.g.run)}</b><span>Run time</span></div><div><b>${m.avail.toFixed(0)}%</b><span>Availability</span></div></div>
+    </div>`;
+  }).join('') + `</div></div>`;
+
+  const total = M.reduce((s, m) => s + m.g.out, 0);
+  if (total <= 0) {
+    h += `<div class="no-data"><div class="no-data-icon">📭</div>No production recorded in this period.<br><span style="font-size:12px">Last record: ${MACHINES.map(mid => { const r = allData[mid]; return `${mid} – ${r ? formatDate(r[C.timestamp]) + ' ' + formatTime(r[C.timestamp]) : 'no data'}`; }).join(' · ')}</span></div>`;
+  } else {
+    if (_dp === 'day' && _off === 0) {
+      const eh = Math.max((P.now - P.a) / 36e5, 0.01);
+      h += `<div><div class="sum-section-title">⏱ Pace Meter · ${fDur(eh * 3600)} into the production day</div><div class="dm-grid">` + M.map(m => {
+        const ex = m.T.rate * eh, pc = ex > 0 ? m.g.out / ex * 100 : 0;
+        return `<div class="dm-card" style="--tone:${tone(pc)}"><div class="dm-top"><b>${nameOf(m.mid)}</b></div>
+          <div class="dm-sub">Expected by now if running every hour: <b style="color:var(--text)">${fN(ex)}</b> ${m.T.unit}</div>
+          <div class="dm-out"><span>${fN(m.g.out)} <small>${m.T.unit} so far</small></span><em>${pc.toFixed(0)}%</em></div>
+          <div class="dm-bar"><i style="width:${Math.min(pc, 100)}%"></i></div>
+          <div class="dm-verdict">${m.g.out >= ex ? '✔ Ahead of full-time pace' : 'Gap: ' + fN(ex - m.g.out) + ' ' + m.T.unit}</div>
+          <div class="dm-sub">If this pace continues: about ${fN(m.g.out / eh * 24)} ${m.T.unit} by ${hLab(DAY_START)}</div></div>`;
+      }).join('') + `</div></div>`;
+    }
+    h += `<div><div class="sum-section-title">📈 ${P.kind} Production vs Target</div><div class="dm-grid">` +
+      M.map(m => `<div class="dm-cbox"><h4>${nameOf(m.mid)} (${m.T.unit})</h4><div class="dm-chart"><canvas id="ch-${m.mid}"></canvas></div></div>`).join('') + `</div></div>`;
+    h += `<div><div class="sum-section-title">📊 Performance Comparison (% of target)</div><div class="dm-cbox"><div class="dm-chart tall"><canvas id="ch-perf"></canvas></div></div></div>`;
+    if (_dp === 'week' || _dp === 'month') {
+      const hm = M.find(x => x.mid === _hm) || M[0], rate = hm.T.rate, cols = Array.from({ length: 24 }, (_, i) => (DAY_START + i) % 24);
+      const col = o => { const q = o / rate; return q <= 0 ? 'var(--border)' : q < .5 ? '#b91c1c' : q < .85 ? '#d97706' : q < 1 ? '#65a30d' : '#16a34a'; };
+      h += `<div><div class="sum-section-title">🔥 Hourly Heatmap (production vs ${fN(rate)} ${hm.T.unit}/hr)</div><div class="dm-cbox"><div class="dm-chips">${M.map(x => `<button class="${x.mid === hm.mid ? 'on' : ''}" onclick="setHm('${x.mid}')">${x.mid}</button>`).join('')}</div>` +
+        `<div class="hm-r"><span class="hm-l"></span><div class="hm-g hm-h">${cols.map((c, i) => `<span>${i % 3 === 0 ? hLab(c).replace(' ', '') : ''}</span>`).join('')}</div></div>` +
+        P.bk.map(k => `<div class="hm-r"><span class="hm-l">${k.l}</span><div class="hm-g">${cols.map((_, i) => { const t0 = k.s + i * 36e5, o = agg(hm.mid, t0, t0 + 36e5).out; return `<i class="hm" style="background:${col(o)}" title="${k.l} ${hLab(bdH(t0))}: ${fN(o)} ${hm.T.unit}"></i>`; }).join('')}</div></div>`).join('') +
+        `<div class="hm-leg"><span><i style="background:var(--border)"></i>No output</span><span><i style="background:#b91c1c"></i>&lt; 50%</span><span><i style="background:#d97706"></i>50–85%</span><span><i style="background:#65a30d"></i>85–100%</span><span><i style="background:#16a34a"></i>100%+</span></div></div></div>`;
+    }
+    const rows = [];
+    M.forEach(m => Object.entries(m.g.sh).sort().forEach(([s, z]) => {
+      const t = m.T.rate * z.run / 3600, pf = t > 0 ? z.out / t * 100 : null;
+      rows.push(`<tr><td class="mid-cell">${nameOf(m.mid)}</td><td>${s}</td><td style="color:var(--accent);font-weight:700">${fN(z.out)} ${m.T.unit}</td><td style="color:var(--text-dim)">${fDur(z.run)}</td><td>${z.run > 0 ? fN(z.out / (z.run / 3600)) : '–'}</td><td style="color:${tone(pf)};font-weight:600">${pf == null ? '–' : pf.toFixed(0) + '%'} <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${Math.min(pf || 0, 100)}%;background:${tone(pf)}"></div></div></td></tr>`);
+    }));
+    h += `<div><div class="sum-section-title">🕐 Shift Production</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Machine</th><th>Shift</th><th>Output</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
+    const ops = opStats(P).slice(0, 10);
+    if (ops.length) {
+      h += `<div><div class="sum-section-title">👷 Operator Ranking (vs target speed)</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>#</th><th>Operator</th><th>Machine</th><th>Records</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>` +
+        ops.map((g, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td style="font-weight:700">${g.name}</td><td class="mid-cell">${g.mid}</td><td>${g.n}</td><td style="color:var(--text-dim)">${fDur(g.run)}</td><td>${fN(g.rate)} ${TARGETS[g.mid].unit}</td><td style="color:${tone(g.perf)};font-weight:600">${g.perf.toFixed(0)}% <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${Math.min(g.perf, 100)}%;background:${tone(g.perf)}"></div></div></td></tr>`).join('') + `</tbody></table></div></div>`;
+    }
+    const jobs = jobStats(P).slice(0, 12);
+    if (jobs.length) {
+      h += `<div><div class="sum-section-title">📋 Job-wise Production (latest record per job)</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Machine</th><th>Job</th><th>Output (pcs)</th><th>Target</th><th>Done</th><th>Run</th><th>Status</th><th>Last update</th></tr></thead><tbody>` +
+        jobs.map(j => { const dn = j.tgt > 0 ? j.out / j.tgt * 100 : null; return `<tr><td class="mid-cell">${j.mid}</td><td>${j.job}</td><td style="color:var(--accent);font-weight:700">${fN(j.out)}</td><td>${fN(j.tgt)}</td><td style="color:${tone(dn)};font-weight:600">${dn == null ? '–' : dn.toFixed(0) + '%'}</td><td>${formatDuration(j.run)}</td><td>${j.status || '–'}</td><td style="color:var(--text-dim)">${formatDate(j.ts).replace(/ \d{4}$/, '')} ${formatTime(j.ts)}</td></tr>`; }).join('') + `</tbody></table></div></div>`;
+    }
+    h += `<div><div class="sum-section-title">⏱ Loss / Wastage Analysis (Top 5)</div><div class="dm-grid">` + MACHINES.filter(mid => kindOf(mid) !== 'cutfold').map(mid => {
+      const L = lossStats(mid, P), m = M.find(x => x.mid === mid), pl = (L.tot + m.g.run) > 0 ? L.tot / (L.tot + m.g.run) * 100 : 0;
+      const top = L.list.slice(0, 5), mx = top.length ? top[0][1] : 1;
+      return `<div class="dm-cbox"><h4>${nameOf(mid)}</h4>` + (top.length
+        ? `<div class="dm-sub" style="margin-bottom:6px">Total loss <b style="color:var(--text)">${fDur(L.tot)}</b> · ${pl.toFixed(0)}% of logged time</div>` +
+          top.map(([c, v]) => `<div class="ls-row"><span class="ls-c">${c}${LOSS_NAMES[c] ? ' · ' + LOSS_NAMES[c] : ''}</span><div class="ls-b"><i style="width:${v / mx * 100}%"></i></div><span class="ls-v">${fDur(v)} · ${(v / L.tot * 100).toFixed(0)}%</span></div>`).join('')
+        : `<div class="dm-sub">No loss recorded in this period</div>`) + `</div>`;
+    }).join('') + `</div></div>`;
+    const rec = [];
+    MACHINES.forEach(mid => (allRows[mid] || []).forEach(r => { const t = new Date(r[C.timestamp]).getTime(); if (t >= P.a && t < P.b && (_shift === 'all' || shiftName(r[C.shift]) === _shift)) rec.push({ mid, r, t }); }));
+    rec.sort((x, y) => y.t - x.t);
+    h += `<div><div class="sum-section-title">🧾 Recent Records</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Time</th><th>Machine</th><th>Shift</th><th>Job</th><th>Output</th><th>Run</th><th>Status</th></tr></thead><tbody>` +
+      rec.slice(0, 10).map(({ mid, r }) => `<tr><td style="color:var(--text-dim)">${formatDate(r[C.timestamp]).replace(/ \d{4}$/, '')} ${formatTime(r[C.timestamp])}</td><td class="mid-cell">${mid}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job] || '–'}</td><td style="color:var(--accent);font-weight:700">${fN(outOf(mid, r))} ${TARGETS[mid].unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status] || '–'}</td></tr>`).join('') +
+      `</tbody></table></div></div>`;
+  }
+  h += `<div class="dm-note"><b>How to read this:</b> Target = <b>${MACHINES.map(mid => fN(TARGETS[mid].rate) + ' ' + TARGETS[mid].unit + ' (' + mid + ')').join(' · ')}</b> per run-hour × the time the machine actually ran. <span style="color:var(--green)">Green ≥ 100%</span> · <span style="color:#f5a524">Amber 85–99%</span> · <span style="color:var(--red)">Red &lt; 85%</span>. Availability = run time ÷ clock time of the period. A production day runs 6:00 AM to 6:00 AM (Bangladesh time).</div>`;
+  document.getElementById('dash-body').innerHTML = h;
+
+  if (total <= 0 || typeof Chart === 'undefined') return;
+  const dimc = cssVar('--text-dim'), grid = cssVar('--border');
+  const axes = () => ({ x: { ticks: { color: dimc, maxRotation: 0, autoSkip: true, font: { size: 10 } }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: dimc, font: { size: 10 } }, grid: { color: grid } } });
+  const labels = P.bk.map(k => k.l);
+  M.forEach(m => {
+    const el = document.getElementById('ch-' + m.mid); if (!el) return;
+    _ch.push(new Chart(el, { data: { labels, datasets: [
+      { type: 'bar', label: 'Output', data: m.series.map(s => Math.round(s.out)), borderRadius: 3,
+        backgroundColor: m.series.map(s => s.tgt > 0 ? toneC(s.out / s.tgt * 100) : cssVar('--muted')) },
+      { type: 'line', label: 'Target @ run time', data: m.series.map(s => Math.round(s.tgt)), borderColor: cssVar('--text'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, tension: .2 }
+    ] }, options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: dimc, boxWidth: 10, font: { size: 10 } } } }, scales: axes() } }));
+  });
+  const pc = [cssVar('--accent'), cssVar('--blue'), cssVar('--green')];
+  _ch.push(new Chart(document.getElementById('ch-perf'), { type: 'line', data: { labels, datasets: [
+    ...M.map((m, i) => ({ label: m.mid, data: m.series.map(s => s.tgt > 0 ? +(s.out / s.tgt * 100).toFixed(1) : null), borderColor: pc[i], backgroundColor: pc[i], tension: .25, spanGaps: true, pointRadius: 3 })),
+    { label: '100% target', data: labels.map(() => 100), borderColor: cssVar('--text'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
+  ] }, options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: dimc, boxWidth: 10, font: { size: 10 } } } }, scales: axes() } }));
+}
+
+// ──────── Helpers ────────
+function hmsToSec(hms) {
+  if (!hms || hms === '–') return 0;
+  const parts = String(hms).split(':');
+  if (parts.length < 3) return 0;
+  return (+parts[0])*3600 + (+parts[1])*60 + (+parts[2]);
+}
+function secToHms(sec) {
+  const h = Math.floor(sec/3600);
+  const m = Math.floor((sec%3600)/60);
+  const s = sec%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeAnalyticsHub(); closeSheetModal(); closeMachineDashboard(); }
+});
+</script>
+</body>
+</html>
