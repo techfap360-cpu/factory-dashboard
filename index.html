@@ -21,7 +21,6 @@
     --text-dim:  #6c7a9c;
   }
 
-
   /* ── Extra vars used by themes ── */
   :root {
     --idle: #ffcc00;
@@ -68,7 +67,7 @@
     --red-rgb:251,113,133; --idle-rgb:251,191,36;
     --hub-grad: linear-gradient(135deg, #1c1433, #2a1e4d);
   }
-  /* ── THEME: Scorecard (light + royal blue / cyan / teal, like the marketing scorecard) ── */
+  /* ── THEME: Scorecard ── */
   [data-theme="scorecard"] {
     --bg:#f1f3f8; --surface:#ffffff; --surface2:#eef1f8; --border:#dde2ee;
     --accent:#0a2a9c; --green:#14a38b; --red:#e5484d; --blue:#1f6fe0;
@@ -346,7 +345,7 @@
   .loading { text-align: center; padding: 60px; color: var(--text-dim); font-size: 16px; }
   .error-msg { color: var(--red); background: rgba(var(--red-rgb),.08); border: 1px solid rgba(var(--red-rgb),.2); border-radius: 8px; padding: 14px 20px; margin: 20px 28px; }
 
-  /* ── Sheet viewer modal (Google Sheets look) ── */
+  /* ── Sheet viewer modal ── */
   .sheet-modal-overlay {
     display: none;
     position: fixed; inset: 0; z-index: 1000;
@@ -509,13 +508,11 @@
   .sum-panel.active { display: block; }
   .sum-body { padding: 22px 24px; display: flex; flex-direction: column; gap: 22px; max-height: 78vh; overflow-y: auto; }
 
-  /* ── Scrollbar styling ── */
   .sum-body::-webkit-scrollbar { width: 5px; }
   .sum-body::-webkit-scrollbar-track { background: var(--surface); }
   .sum-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
   .sum-body::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
-  /* Section heading inside modal */
   .sum-section-title {
     font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
     color: var(--text-dim); letter-spacing: 2.5px; text-transform: uppercase;
@@ -526,7 +523,6 @@
     content: ''; flex: 1; height: 1px; background: var(--border);
   }
 
-  /* ── Upgraded KPI Cards ── */
   .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
   .kpi-card {
     background: var(--surface2);
@@ -560,7 +556,6 @@
   .kpi-card.purple .kpi-val { color: #bb86fc; }
   .kpi-card.orange .kpi-val { color: #ff9800; }
 
-  /* Machine summary table */
   .sum-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
   .sum-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .sum-table th {
@@ -582,11 +577,9 @@
     font-size: 10px; font-weight: 700; letter-spacing: .5px;
   }
 
-  /* Progress mini bar in table */
   .mini-bar-bg { background: var(--border); border-radius: 3px; height: 5px; width: 80px; display: inline-block; vertical-align: middle; margin-left: 6px; }
   .mini-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg,var(--blue),var(--green)); }
 
-  /* Loss breakdown horizontal bars */
   .loss-grid { display: flex; flex-direction: column; gap: 6px; }
   .loss-row { display: flex; align-items: center; gap: 10px; }
   .loss-code { font-size: 11px; color: var(--text-dim); width: 28px; text-align: right; }
@@ -594,7 +587,6 @@
   .loss-bar-fill { height: 100%; border-radius: 3px; background: var(--red); }
   .loss-time { font-family: 'Rajdhani', sans-serif; font-size: 12px; color: var(--text-dim); width: 60px; }
 
-  /* Monthly calendar strip */
   .month-days-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px;
   }
@@ -609,7 +601,6 @@
   .month-day-card.today { border-color: var(--accent); background: rgba(var(--accent-rgb),.05); }
   .month-day-card.today .day-label { color: var(--accent); }
 
-  /* Shift breakdown */
   .shift-bars { display: flex; gap: 8px; flex-wrap: wrap; }
   .shift-bar-item {
     flex: 1; min-width: 100px; background: var(--surface2);
@@ -624,7 +615,6 @@
   .shift-bar-item .sb-val { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); margin: 2px 0; }
   .shift-bar-item .sb-sub { font-size: 9px; color: var(--text-dim); }
 
-  /* ── Yearly Summary ── */
   .year-months-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
   }
@@ -645,7 +635,6 @@
   .year-month-card .ym-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
   .year-month-card .ym-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .6s ease; }
 
-  /* Top machine of year */
   .top-machine-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px; background: var(--surface2); border-radius: 8px;
@@ -658,7 +647,6 @@
   .top-machine-row .tm-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--green)); }
   .top-machine-row .tm-val { font-family: 'Rajdhani', sans-serif; font-size: 13px; color: var(--text); white-space: nowrap; }
 
-  /* no data */
   .no-data { text-align: center; padding: 50px; color: var(--text-dim); font-size: 14px; }
 
   @media (max-width: 600px) {
@@ -754,13 +742,31 @@
 .machine-detail-overlay{display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.85);overflow-y:auto;padding:14px}
 .machine-detail-overlay.open{display:flex;justify-content:center;align-items:flex-start}
 .machine-detail{width:100%;max-width:1080px;margin:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
-.md-head{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--surface2)}
+.md-head{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--surface2);border-bottom:1px solid var(--border)}
 .md-title{font:700 22px Rajdhani,sans-serif;color:var(--accent)}
 .md-subtitle{font-size:11px;color:var(--text-dim);margin-top:4px}
 .md-head button,.md-filter button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer}
-.md-filter{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px}
-.md-filter button.active{background:var(--accent);color:#111}
-.md-content{padding:16px;display:flex;flex-direction:column;gap:14px}
+.md-tabs-bar{
+  display:flex;gap:4px;overflow-x:auto;padding:10px 16px 0;
+  background:var(--surface2);border-bottom:1px solid var(--border);
+  scrollbar-width:none;
+}
+.md-tabs-bar::-webkit-scrollbar{display:none}
+.md-tab-btn{
+  flex:0 0 auto;background:transparent;color:var(--text-dim);
+  border:none;border-bottom:2.5px solid transparent;border-radius:8px 8px 0 0;
+  padding:9px 14px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;
+  white-space:nowrap;cursor:pointer;transition:color .2s,background .2s,border-color .2s;
+}
+.md-tab-btn:hover{color:var(--text);background:rgba(var(--accent-rgb),.05)}
+.md-tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(var(--accent-rgb),.1)}
+.md-filter{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;align-items:center}
+.md-filter button.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
+.md-filter button:disabled{opacity:.35;cursor:default}
+.md-swipe-hint{font-size:11px;color:var(--text-dim);margin-left:auto}
+.md-content{padding:16px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y}
+.md-content.md-slide-next{animation:swn .28s ease-out}
+.md-content.md-slide-prev{animation:swp .28s ease-out}
 .md-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
 .md-kpi,.md-panel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px}
 .md-kpi strong{display:block;font:700 25px Rajdhani,sans-serif;color:var(--accent)}
@@ -770,7 +776,12 @@
 .md-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
 .md-table th,.md-table td{padding:8px;border-bottom:1px solid var(--border);text-align:left}
 .md-table th{color:var(--text-dim);font-size:10px}
-@media(max-width:600px){.machine-detail-overlay{padding:5px}.md-content{padding:9px}.md-chart{height:210px}}
+@media(max-width:600px){
+  .machine-detail-overlay{padding:5px}
+  .md-content{padding:9px}
+  .md-chart{height:210px}
+  .md-swipe-hint{width:100%;margin-left:0;text-align:center}
+}
 </style>
 <script>
   try { var _t = localStorage.getItem('dash-theme'); if (_t) document.documentElement.setAttribute('data-theme', _t); } catch(e) {}
@@ -857,7 +868,22 @@
   </div>
 </div>
 
-<div class="machine-detail-overlay" id="machine-detail-overlay" onclick="if(event.target===this)closeMachineDashboard()"><div class="machine-detail"><div class="md-head"><div><div class="md-title" id="md-title">MACHINE DASHBOARD</div><div class="md-subtitle" id="md-subtitle"></div></div><button onclick="closeMachineDashboard()">✕ Close</button></div><div class="md-filter" id="md-filter"></div><div class="md-content" id="md-content"></div></div></div>\n<!-- ── Google-Sheet-style viewer modal ── -->
+<div class="machine-detail-overlay" id="machine-detail-overlay" onclick="if(event.target===this)closeMachineDashboard()">
+  <div class="machine-detail">
+    <div class="md-head">
+      <div>
+        <div class="md-title" id="md-title">MACHINE DASHBOARD</div>
+        <div class="md-subtitle" id="md-subtitle"></div>
+      </div>
+      <button onclick="closeMachineDashboard()">✕ Close</button>
+    </div>
+    <div class="md-tabs-bar" id="md-tabs-bar"></div>
+    <div class="md-filter" id="md-filter"></div>
+    <div class="md-content" id="md-content"></div>
+  </div>
+</div>
+
+<!-- ── Google-Sheet-style viewer modal ── -->
 <div class="sheet-modal-overlay" id="sheet-modal-overlay" onclick="if(event.target===this) closeSheetModal()">
   <div class="sheet-modal">
     <div class="sheet-modal-header">
@@ -895,7 +921,6 @@ const MACHINES = ['PM00201', 'PM00134', 'PM00098'];
 const nameOf = mid => (MACHINE_CFG[mid] || {}).title || mid;
 const kindOf = mid => (MACHINE_CFG[mid] || {}).kind;
 
-// Normalized column index map (every machine is converted into this layout)
 const C = {
   timestamp:0, machine:1, operator:2, operatorId:3, shift:4,
   job:5, size:6, length:7, targetQty:8, extraQty:9,
@@ -910,10 +935,9 @@ const ROW_LEN = 41;
 const LOSS_CODES = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','D1','D2','D3'];
 const LOSS_DIECUT = LOSS_CODES.filter(c => !/^L1[5-8]$/.test(c));
 
-let allData = {};   // { machineId: latestRow }
-let allRows = {};   // { machineId: allRows[] } for CSV export
+let allData = {};
+let allRows = {};
 
-// ──────── Theme helpers ────────
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
@@ -935,7 +959,6 @@ function setTheme(t) {
   markActiveTheme(t);
 })();
 
-// ──────── Clock ────────
 function updateClock() {
   const now = new Date();
   document.getElementById('clock-date').textContent =
@@ -945,7 +968,6 @@ function updateClock() {
 }
 setInterval(updateClock, 1000); updateClock();
 
-// ──────── CSV + normalizing helpers ────────
 const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const p2 = n => String(n).padStart(2, '0');
 
@@ -963,7 +985,6 @@ function parseCSV(t) {
   return rows;
 }
 
-// date text (+ optional time text) -> local ISO string without timezone, '' if invalid
 function isoFrom(dateStr, timeStr) {
   const ds = String(dateStr || '').trim();
   let y, mo, d, hh = 0, mi = 0, ss = 0, m;
@@ -1019,14 +1040,12 @@ const NORMALIZERS = {
     a[C.machine] = o['Machine ID']; a[C.shift] = o['Shift']; a[C.runDuration] = o['Run Time'];
     a[C.counterPcs] = o['Cutting Qty'];
     a[C.speed] = o['Machine Speed']; a[C.perHr] = o['Per Hours Cutting Qty'];
-    // live status comes from the M/C Status column; older rows without it fall back to the shift quantity
     a[C.status] = (o['M/C Status'] || '').trim() ||
       ((parseInt(String(o['Cutting Qty'] || '').replace(/,/g, '')) || 0) > 0 ? 'SHIFT LOGGED' : 'NO OUTPUT');
     return a;
   }
 };
 
-// ──────── Fetch one machine ────────
 async function fetchMachine(machineId) {
   const cfg = MACHINE_CFG[machineId];
   let url = `https://docs.google.com/spreadsheets/d/${cfg.sheetId}/gviz/tq?tqx=out:csv`;
@@ -1044,7 +1063,6 @@ async function fetchMachine(machineId) {
   return rows;
 }
 
-// ──────── Fetch all machines ────────
 async function fetchAll() {
   document.getElementById('sync-text').textContent = 'Syncing…';
   const errors = [];
@@ -1067,19 +1085,18 @@ async function fetchAll() {
   document.querySelector('.sync-dot').style.background =
     errors.length ? cssVar('--red') : cssVar('--green');
   if (document.getElementById('analytics-hub-overlay').classList.contains('open')) renderDash();
+  if (document.getElementById('machine-detail-overlay').classList.contains('open') && _detailMachine) renderMachineDashboard();
 }
 
-// per-row helpers used by the analytics views
 function pcsOf(mid, r) { return parseInt(String(r[C.counterPcs]).replace(/,/g, '')) || 0; }
 function meterOf(mid, r) { return kindOf(mid) === 'flexo' ? (parseFloat(r[C.counterM]) || 0) : 0; }
 function tgtOf(mid, r) {
   const k = kindOf(mid), t = parseFloat(String(r[C.totalTargetQty]).replace(/,/g, '')) || 0;
   if (k === 'flexo') return t;
-  if (k === 'diecut') return t * (parseFloat(r[C.length]) || 1);   // target sheets x UPS = target pcs
+  if (k === 'diecut') return t * (parseFloat(r[C.length]) || 1);
   return 0;
 }
 
-// ──────── Status helper ────────
 function getStatus(row) {
   if (!row) return 'offline';
   const s = (row[C.status] || '').toUpperCase();
@@ -1089,26 +1106,14 @@ function getStatus(row) {
   return 'idle';
 }
 
-// Spreadsheet timezone offset in hours (Bangladesh = UTC+6).
-// Google Apps Script serializes Time-formatted cells as a Date object anchored
-// to 1899-12-30, then JSON converts it to a UTC ISO string. That shifts the
-// real local time backward by the timezone offset, so we add it back here.
 const SHEET_TZ_OFFSET_HOURS = 6;
-// Extra fixed drift correction (in seconds) on top of the timezone offset.
-// Observed: values were running 6 min 40 sec (400 sec) ahead of the sheet's
-// real time even after the timezone fix, so we subtract that here.
 const SHEET_EXTRA_OFFSET_SECONDS = -400;
 
-// ──────── Duration formatter (HH:MM:SS only, no date) ────────
 function formatDuration(val) {
   if (val === undefined || val === null || val === '') return '–';
   const str = String(val).trim();
   if (str === '–') return '–';
 
-  // Case 1: ISO datetime string from Google Sheets (e.g. 1899-12-29T18:06:40.000Z)
-  // This is a UTC-serialized Time cell; convert back to the sheet's local time
-  // by adding the timezone offset (and a small drift correction), then keep
-  // only HH:MM:SS.
   const isoMatch = str.match(/T(\d{2}):(\d{2}):(\d{2})/);
   if (isoMatch) {
     let totalSeconds = (+isoMatch[1]) * 3600 + (+isoMatch[2]) * 60 + (+isoMatch[3]);
@@ -1119,13 +1124,11 @@ function formatDuration(val) {
     return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   }
 
-  // Case 2: already HH:MM:SS (or H:MM:SS)
   const hmsMatch = str.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
   if (hmsMatch) {
     return `${hmsMatch[1].padStart(2,'0')}:${hmsMatch[2]}:${hmsMatch[3]}`;
   }
 
-  // Case 3: numeric serial value (Google Sheets stores time as fraction of a day)
   const num = parseFloat(str);
   if (!isNaN(num) && /^-?\d+(\.\d+)?$/.test(str)) {
     const totalSeconds = Math.round((num % 1) * 86400);
@@ -1135,16 +1138,14 @@ function formatDuration(val) {
     return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   }
 
-  // Fallback: try parsing as a full Date and extract time-of-day (UTC)
   const d = new Date(str);
   if (!isNaN(d.getTime())) {
     return `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}:${String(d.getUTCSeconds()).padStart(2,'0')}`;
   }
 
-  return str; // unrecognized format, return as-is
+  return str;
 }
 
-// ──────── Mini canvas gauge ────────
 function drawGauge(canvas, val, max, color) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
@@ -1152,18 +1153,15 @@ function drawGauge(canvas, val, max, color) {
   const r = w*0.38;
   ctx.clearRect(0, 0, w, h);
 
-  // bg arc
   ctx.beginPath();
   ctx.arc(cx, cy, r, Math.PI, 0, false);
   ctx.strokeStyle = cssVar('--border'); ctx.lineWidth = 8; ctx.stroke();
 
-  // fill arc
   const ratio = Math.min(val / max, 1);
   ctx.beginPath();
   ctx.arc(cx, cy, r, Math.PI, Math.PI + ratio * Math.PI, false);
   ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.stroke();
 
-  // needle
   const angle = Math.PI + ratio * Math.PI;
   const nx = cx + (r-2) * Math.cos(angle);
   const ny = cy + (r-2) * Math.sin(angle);
@@ -1174,13 +1172,11 @@ function drawGauge(canvas, val, max, color) {
   ctx.arc(cx, cy, 4, 0, 2*Math.PI);
   ctx.fillStyle = cssVar('--needle'); ctx.fill();
 
-  // value
   ctx.font = `bold ${w*0.18}px Rajdhani,sans-serif`;
   ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(val >= 100 ? String(Math.round(val)) : val.toFixed(1), cx, cy - r*0.35);
 }
 
-// ──────── Render one card ────────
 function renderCard(mid, row) {
   const cfg = MACHINE_CFG[mid], kind = cfg.kind;
   const status = getStatus(row);
@@ -1198,7 +1194,6 @@ function renderCard(mid, row) {
   const infoRow = (label, html) => `<div class="info-row"><span class="info-label">${label}</span><span class="info-value">${html}</span></div>`;
   const chip = (val, lab, hi) => `<div class="chip${hi ? ' highlight' : ''}"><div class="c-val">${val}</div><div class="c-lab">${lab}</div></div>`;
 
-  // wastage (flexo + die cutting)
   let wastageHTML = '';
   if (row && kind !== 'cutfold') {
     const nonZero = LOSS_CODES.filter(code => {
@@ -1241,7 +1236,6 @@ function renderCard(mid, row) {
         ${chip(v(C.targetQty), 'Target Sheets')}${chip(v(C.extraQty), 'Extra Sheets')}${chip(v(C.totalTargetQty), 'Total Target')}
       </div>`;
   } else {
-    // Cut & Fold: shift based report
     const rows = allRows[mid] || [];
     const inP = P => r => { const t = new Date(r[C.timestamp]).getTime(); return t >= P.a && t < P.b; };
     const todayQty = rows.filter(inP(periodInfo('day'))).reduce((s, r) => s + pcsOf(mid, r), 0);
@@ -1325,7 +1319,6 @@ function renderCard(mid, row) {
   </div>`;
 }
 
-// ──────── Toggle wastage ────────
 function toggleWastage(mid) {
   const el = document.getElementById(`wastage-${mid}`);
   if (!el) return;
@@ -1335,7 +1328,6 @@ function toggleWastage(mid) {
                                              el.classList.contains('open') ? '▼' : '▶');
 }
 
-// ──────── Render dashboard ────────
 function renderDashboard() {
   let running=0, idle=0, done=0, offline=0;
   let html = '';
@@ -1357,7 +1349,6 @@ function renderDashboard() {
   document.getElementById('s-done').textContent    = done;
   document.getElementById('s-offline').textContent = offline;
 
-  // Draw canvas gauges
   for (const mid of MACHINES) {
     const row = allData[mid];
     const speed = row ? (parseFloat(row[C.speed]) || 0) : 0;
@@ -1374,7 +1365,6 @@ function renderDashboard() {
   }
 }
 
-// ──────── Build formatted header + rows for a single machine ────────
 function formatDate(val) {
   if (val === undefined || val === null || val === '') return '';
   const d = new Date(val);
@@ -1389,7 +1379,6 @@ function formatTime(val) {
   return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' });
 }
 
-// column spec: [label, index | function(row)]
 const dur = idx => r => formatDuration(r[idx]);
 const progCol = r => r[C.progress] === '' ? '' : Math.round((parseFloat(r[C.progress]) || 0) * 100) + '%';
 const COLS = {
@@ -1417,7 +1406,6 @@ const COLS = {
     ['Per Hour Cutting Qty', C.perHr], ['Machine Speed', C.speed], ['M/C Status', C.status]
   ]
 };
-// columns shared by every machine (used for the combined download)
 const COMMON_COLS = [
   ['Date', r => formatDate(r[C.timestamp])], ['Time', r => formatTime(r[C.timestamp])],
   ['Machine ID', C.machine], ['Operator', C.operator], ['Shift', C.shift], ['Job / Work Order', C.job],
@@ -1431,7 +1419,6 @@ function getMachineSheetRows(mid, cols) {
   return (allRows[mid] || []).map(r => spec.map(s => cellOf(s, r)));
 }
 
-// ──────── Download: single machine's Google Sheet data ────────
 function downloadMachineSheet(e, mid) {
   e.preventDefault();
   const spec = COLS[kindOf(mid)];
@@ -1439,7 +1426,6 @@ function downloadMachineSheet(e, mid) {
   downloadCSV(rows, `${mid}_sheet_data.csv`);
 }
 
-// ──────── Convert a 0-based column index to spreadsheet letters (A, B, ... Z, AA...) ────────
 function colLetter(idx) {
   let s = '';
   idx++;
@@ -1451,7 +1437,6 @@ function colLetter(idx) {
   return s;
 }
 
-// ──────── View: open a Google-Sheet-style modal for one machine ────────
 function viewMachineSheet(e, mid) {
   e.preventDefault();
   const dataRows = getMachineSheetRows(mid);
@@ -1486,38 +1471,208 @@ function closeSheetModal() {
   document.body.style.overflow = '';
 }
 
+// ══════════════════════════════════════════════
+//  PER-MACHINE DASHBOARD - Swipeable Tabs:
+//  This Hour -> This Day -> This Week -> This Month -> This Quarter -> This Year
+// ══════════════════════════════════════════════
+const MACHINE_TABS = [
+  ['hour',    'This Hour'],
+  ['day',     'This Day'],
+  ['week',    'This Week'],
+  ['month',   'This Month'],
+  ['quarter', 'This Quarter'],
+  ['year',    'This Year']
+];
 
-let _detailMachine=null,_detailPeriod='day',_detailOffset=0,_detailChart=null;
-function openMachineDashboard(mid,event){if(event&&event.target.closest('a,.wastage-toggle'))return;_detailMachine=mid;_detailPeriod='day';_detailOffset=0;document.getElementById('machine-detail-overlay').classList.add('open');document.body.style.overflow='hidden';renderMachineDashboard();}
-function closeMachineDashboard(){document.getElementById('machine-detail-overlay').classList.remove('open');document.body.style.overflow='';if(_detailChart){_detailChart.destroy();_detailChart=null;}}
-function setMachinePeriod(p){_detailPeriod=p;_detailOffset=0;renderMachineDashboard();}
-function moveMachinePeriod(n){_detailOffset=Math.max(0,_detailOffset+n);renderMachineDashboard();}
-function setMachineShift(v){_shift=v;renderMachineDashboard();}
-function renderMachineDashboard(){
- if(!_detailMachine)return;if(_detailChart){_detailChart.destroy();_detailChart=null;}
- const mid=_detailMachine,T=TARGETS[mid],cfg=MACHINE_CFG[mid],P=periodInfo(_detailPeriod,_detailOffset);
- const g=agg(mid,P.a,P.b,true),prevP=prevPeriod(_detailPeriod,P),prev=agg(mid,prevP.a,prevP.b).out;
- const target=T.rate*g.run/3600,perf=target>0?g.out/target*100:null,rate=g.run>0?g.out/(g.run/3600):0;
- const elapsed=Math.max((Math.min(P.now,P.b)-P.a)/36e5,1/60),avail=Math.min(100,g.run/3600/elapsed*100),delta=prev>0?(g.out-prev)/prev*100:null;
- const rows=(allRows[mid]||[]).filter(r=>{const t=new Date(r[C.timestamp]).getTime();return t>=P.a&&t<P.b&&(_shift==='all'||shiftName(r[C.shift])===_shift);}).sort((a,b)=>new Date(b[C.timestamp])-new Date(a[C.timestamp]));
- const operators={};rows.forEach(r=>{const n=r[C.operator]||'Unknown';if(!operators[n])operators[n]={out:0,run:0,count:0};operators[n].out+=outOf(mid,r);operators[n].run+=hmsToSec(formatDuration(r[C.runDuration]));operators[n].count++;});
- const ops=Object.entries(operators).sort((a,b)=>b[1].out-a[1].out),loss=kindOf(mid)==='cutfold'?null:lossStats(mid,P);
- document.getElementById('md-title').textContent=cfg.title+' · '+mid;
- document.getElementById('md-subtitle').textContent=P.label+' · '+P.sub+' · Status: '+(allData[mid]?.[C.status]||'No data');
- document.getElementById('md-filter').innerHTML=`${['hour','day','week','month','year'].map(x=>`<button class="${_detailPeriod===x?'active':''}" onclick="setMachinePeriod('${x}')">${x.toUpperCase()}</button>`).join('')}<button onclick="moveMachinePeriod(1)">◀ Older</button><button onclick="moveMachinePeriod(-1)" ${_detailOffset===0?'disabled':''}>Newer ▶</button><button onclick="_detailOffset=0;renderMachineDashboard()">Current</button>${['all','Day','Night'].map(x=>`<button class="${_shift===x?'active':''}" onclick="setMachineShift('${x}')">${x==='all'?'All shifts':x+' shift'}</button>`).join('')}`;
- const opHtml=ops.length?`<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Operator</th><th>Records</th><th>Output</th><th>Run Time</th><th>Output / Run Hr</th></tr></thead><tbody>${ops.map(([n,x])=>`<tr><td>${n}</td><td>${x.count}</td><td>${fN(x.out)} ${T.unit}</td><td>${fDur(x.run)}</td><td>${x.run?fN(x.out/(x.run/3600)):'–'}</td></tr>`).join('')}</tbody></table></div>`:'No operator data.';
- const recHtml=rows.length?`<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Date / Time</th><th>Operator</th><th>Shift</th><th>Job / Work Order</th><th>Output</th><th>Run Time</th><th>Status</th></tr></thead><tbody>${rows.slice(0,25).map(r=>`<tr><td>${formatDate(r[C.timestamp])} ${formatTime(r[C.timestamp])}</td><td>${r[C.operator]||'–'}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job]||'–'}</td><td>${fN(outOf(mid,r))} ${T.unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status]||'–'}</td></tr>`).join('')}</tbody></table></div>`:'No production records.';
- const lossHtml=loss?`<div class="md-panel"><h3>LOSS / WASTAGE ANALYSIS</h3>${loss.list.length?loss.list.slice(0,8).map(([c,v])=>`<div class="ls-row"><span class="ls-c">${c}</span><div class="ls-b"><i style="width:${loss.tot?v/loss.tot*100:0}%"></i></div><span class="ls-v">${fDur(v)}</span></div>`).join(''):'No loss recorded.'}</div>`:'';
- document.getElementById('md-content').innerHTML=`<div class="md-kpis"><div class="md-kpi"><strong>${fN(g.out)}</strong><span>Total Output (${T.unit})</span></div><div class="md-kpi"><strong>${perf==null?'–':perf.toFixed(1)+'%'}</strong><span>Performance vs Target</span></div><div class="md-kpi"><strong>${fN(target)}</strong><span>Target at Run Time</span></div><div class="md-kpi"><strong>${fDur(g.run)}</strong><span>Total Run Time</span></div><div class="md-kpi"><strong>${fN(rate)}</strong><span>${T.unit} / Run Hour</span></div><div class="md-kpi"><strong>${avail.toFixed(1)}%</strong><span>Availability</span></div></div><div class="md-panel"><h3>PRODUCTION TREND · OUTPUT VS TARGET</h3><div class="md-chart"><canvas id="md-production-chart"></canvas></div></div><div class="md-kpis"><div class="md-kpi"><strong>${delta==null?'–':(delta>=0?'+':'')+delta.toFixed(1)+'%'}</strong><span>Vs Previous ${prevP.name}</span></div><div class="md-kpi"><strong>${rows.length}</strong><span>Production Records</span></div></div><div class="md-panel"><h3>OPERATOR PERFORMANCE</h3>${opHtml}</div>${lossHtml}<div class="md-panel"><h3>RECENT PRODUCTION RECORDS</h3>${recHtml}</div>`;
- const labels=P.bk.map(x=>x.l),points=P.bk.map(x=>agg(mid,x.s,x.e)),canvas=document.getElementById('md-production-chart');
- if(canvas&&typeof Chart!=='undefined')_detailChart=new Chart(canvas,{data:{labels,datasets:[{type:'bar',label:'Output ('+T.unit+')',data:points.map(x=>Math.round(x.out)),backgroundColor:cssVar('--blue'),borderRadius:4},{type:'line',label:'Target at run time',data:points.map(x=>Math.round(T.rate*x.run/3600)),borderColor:cssVar('--green'),borderDash:[5,4],borderWidth:2,pointRadius:2,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:cssVar('--text-dim')}}},scales:{x:{ticks:{color:cssVar('--text-dim')},grid:{display:false}},y:{beginAtZero:true,ticks:{color:cssVar('--text-dim')},grid:{color:cssVar('--border')}}}}});
+let _detailMachine = null, _detailPeriod = 'day', _detailOffset = 0, _detailChart = null;
+
+function openMachineDashboard(mid, event) {
+  if (event && event.target.closest('a,.wastage-toggle')) return;
+  _detailMachine = mid;
+  _detailPeriod = 'day';
+  _detailOffset = 0;
+  document.getElementById('machine-detail-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderMachineDashboard(0);
 }
+
+function closeMachineDashboard() {
+  document.getElementById('machine-detail-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if (_detailChart) { _detailChart.destroy(); _detailChart = null; }
+}
+
+function slideMachineContent(dir) {
+  const el = document.getElementById('md-content');
+  if (!el || !dir) return;
+  el.classList.remove('md-slide-next', 'md-slide-prev');
+  void el.offsetWidth;
+  el.classList.add(dir > 0 ? 'md-slide-next' : 'md-slide-prev');
+}
+
+function setMachinePeriod(p, dir = 0) {
+  const oldIdx = MACHINE_TABS.findIndex(x => x[0] === _detailPeriod);
+  const newIdx = MACHINE_TABS.findIndex(x => x[0] === p);
+  if (newIdx === -1) return;
+  const resolvedDir = dir !== 0 ? dir : (newIdx > oldIdx ? 1 : newIdx < oldIdx ? -1 : 0);
+  _detailPeriod = p;
+  _detailOffset = 0;
+  renderMachineDashboard(resolvedDir);
+}
+
+function stepMachineTab(delta) {
+  const idx = MACHINE_TABS.findIndex(x => x[0] === _detailPeriod);
+  const nextIdx = idx + delta;
+  if (nextIdx < 0 || nextIdx >= MACHINE_TABS.length) return;
+  setMachinePeriod(MACHINE_TABS[nextIdx][0], delta);
+}
+
+function moveMachinePeriod(n) {
+  _detailOffset = Math.max(0, _detailOffset + n);
+  renderMachineDashboard(0);
+}
+
+function setMachineShift(v) {
+  _shift = v;
+  renderMachineDashboard(0);
+}
+
+function renderMachineTabs() {
+  const bar = document.getElementById('md-tabs-bar');
+  if (!bar) return;
+  bar.innerHTML = MACHINE_TABS.map(([key, label]) =>
+    `<button type="button" class="md-tab-btn${_detailPeriod === key ? ' active' : ''}" data-tab="${key}" onclick="setMachinePeriod('${key}')">${label}</button>`
+  ).join('');
+  const activeBtn = bar.querySelector('.md-tab-btn.active');
+  if (activeBtn && activeBtn.scrollIntoView) {
+    activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+}
+
+function renderMachineDashboard(slideDir = 0) {
+  if (!_detailMachine) return;
+  if (_detailChart) { _detailChart.destroy(); _detailChart = null; }
+
+  renderMachineTabs();
+
+  const mid = _detailMachine, T = TARGETS[mid], cfg = MACHINE_CFG[mid], P = periodInfo(_detailPeriod, _detailOffset);
+  const g = agg(mid, P.a, P.b, true), prevP = prevPeriod(_detailPeriod, P), prev = agg(mid, prevP.a, prevP.b).out;
+  const target = T.rate * g.run / 3600, perf = target > 0 ? g.out / target * 100 : null, rate = g.run > 0 ? g.out / (g.run / 3600) : 0;
+  const elapsed = Math.max((Math.min(P.now, P.b) - P.a) / 36e5, 1 / 60), avail = Math.min(100, g.run / 3600 / elapsed * 100), delta = prev > 0 ? (g.out - prev) / prev * 100 : null;
+  const rows = (allRows[mid] || []).filter(r => {
+    const t = new Date(r[C.timestamp]).getTime();
+    return t >= P.a && t < P.b && (_shift === 'all' || shiftName(r[C.shift]) === _shift);
+  }).sort((a, b) => new Date(b[C.timestamp]) - new Date(a[C.timestamp]));
+
+  const operators = {};
+  rows.forEach(r => {
+    const n = r[C.operator] || 'Unknown';
+    if (!operators[n]) operators[n] = { out: 0, run: 0, count: 0 };
+    operators[n].out += outOf(mid, r);
+    operators[n].run += hmsToSec(formatDuration(r[C.runDuration]));
+    operators[n].count++;
+  });
+  const ops = Object.entries(operators).sort((a, b) => b[1].out - a[1].out);
+  const loss = kindOf(mid) === 'cutfold' ? null : lossStats(mid, P);
+  const curTabLabel = (MACHINE_TABS.find(x => x[0] === _detailPeriod) || ['', ''])[1];
+
+  document.getElementById('md-title').textContent = `${cfg.title} · ${curTabLabel}`;
+  document.getElementById('md-subtitle').textContent = `${P.label} · ${P.sub} · Status: ${allData[mid]?.[C.status] || 'No data'}`;
+  document.getElementById('md-filter').innerHTML = `
+    <button type="button" onclick="moveMachinePeriod(1)">◀ Older</button>
+    <button type="button" onclick="moveMachinePeriod(-1)" ${_detailOffset === 0 ? 'disabled' : ''}>Newer ▶</button>
+    <button type="button" onclick="_detailOffset=0;renderMachineDashboard(0)">Current</button>
+    ${['all', 'Day', 'Night'].map(x => `<button type="button" class="${_shift === x ? 'active' : ''}" onclick="setMachineShift('${x}')">${x === 'all' ? 'All shifts' : x + ' shift'}</button>`).join('')}
+    <span class="md-swipe-hint">‹ Swipe left / right to switch tab (This Hour → This Year) ›</span>
+  `;
+
+  const opHtml = ops.length
+    ? `<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Operator</th><th>Records</th><th>Output</th><th>Run Time</th><th>Output / Run Hr</th></tr></thead><tbody>${ops.map(([n, x]) => `<tr><td>${n}</td><td>${x.count}</td><td>${fN(x.out)} ${T.unit}</td><td>${fDur(x.run)}</td><td>${x.run ? fN(x.out / (x.run / 3600)) : '–'}</td></tr>`).join('')}</tbody></table></div>`
+    : 'No operator data.';
+
+  const recHtml = rows.length
+    ? `<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Date / Time</th><th>Operator</th><th>Shift</th><th>Job / Work Order</th><th>Output</th><th>Run Time</th><th>Status</th></tr></thead><tbody>${rows.slice(0, 25).map(r => `<tr><td>${formatDate(r[C.timestamp])} ${formatTime(r[C.timestamp])}</td><td>${r[C.operator] || '–'}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job] || '–'}</td><td>${fN(outOf(mid, r))} ${T.unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status] || '–'}</td></tr>`).join('')}</tbody></table></div>`
+    : 'No production records.';
+
+  const lossHtml = loss
+    ? `<div class="md-panel"><h3>LOSS / WASTAGE ANALYSIS</h3>${loss.list.length ? loss.list.slice(0, 8).map(([c, v]) => `<div class="ls-row"><span class="ls-c">${c}</span><div class="ls-b"><i style="width:${loss.tot ? v / loss.tot * 100 : 0}%"></i></div><span class="ls-v">${fDur(v)}</span></div>`).join('') : 'No loss recorded.'}</div>`
+    : '';
+
+  document.getElementById('md-content').innerHTML = `
+    <div class="md-kpis">
+      <div class="md-kpi"><strong>${fN(g.out)}</strong><span>Total Output (${T.unit})</span></div>
+      <div class="md-kpi"><strong>${perf == null ? '–' : perf.toFixed(1) + '%'}</strong><span>Performance vs Target</span></div>
+      <div class="md-kpi"><strong>${fN(target)}</strong><span>Target at Run Time</span></div>
+      <div class="md-kpi"><strong>${fDur(g.run)}</strong><span>Total Run Time</span></div>
+      <div class="md-kpi"><strong>${fN(rate)}</strong><span>${T.unit} / Run Hour</span></div>
+      <div class="md-kpi"><strong>${avail.toFixed(1)}%</strong><span>Availability</span></div>
+    </div>
+    <div class="md-panel"><h3>PRODUCTION TREND · OUTPUT VS TARGET (${curTabLabel})</h3><div class="md-chart"><canvas id="md-production-chart"></canvas></div></div>
+    <div class="md-kpis">
+      <div class="md-kpi"><strong>${delta == null ? '–' : (delta >= 0 ? '+' : '') + delta.toFixed(1) + '%'}</strong><span>Vs Previous ${prevP.name}</span></div>
+      <div class="md-kpi"><strong>${rows.length}</strong><span>Production Records</span></div>
+    </div>
+    <div class="md-panel"><h3>OPERATOR PERFORMANCE</h3>${opHtml}</div>
+    ${lossHtml}
+    <div class="md-panel"><h3>RECENT PRODUCTION RECORDS</h3>${recHtml}</div>
+  `;
+
+  if (slideDir) slideMachineContent(slideDir);
+
+  const labels = P.bk.map(x => x.l), points = P.bk.map(x => agg(mid, x.s, x.e)), canvas = document.getElementById('md-production-chart');
+  if (canvas && typeof Chart !== 'undefined') {
+    _detailChart = new Chart(canvas, {
+      data: {
+        labels,
+        datasets: [
+          { type: 'bar', label: 'Output (' + T.unit + ')', data: points.map(x => Math.round(x.out)), backgroundColor: cssVar('--blue'), borderRadius: 4 },
+          { type: 'line', label: 'Target at run time', data: points.map(x => Math.round(T.rate * x.run / 3600)), borderColor: cssVar('--green'), borderDash: [5, 4], borderWidth: 2, pointRadius: 2, tension: .25 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: cssVar('--text-dim') } } },
+        scales: {
+          x: { ticks: { color: cssVar('--text-dim') }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: cssVar('--text-dim') }, grid: { color: cssVar('--border') } }
+        }
+      }
+    });
+  }
+}
+
+// Swipe left/right on Machine Dashboard content area to move through This Hour .. This Year
+(function initMachineDashboardSwipe() {
+  const ov = document.getElementById('machine-detail-overlay');
+  if (!ov) return;
+  let sx = 0, sy = 0, tracking = false;
+
+  ov.addEventListener('touchstart', e => {
+    if (!ov.classList.contains('open') || e.touches.length !== 1) { tracking = false; return; }
+    if (e.target.closest('.md-table-wrap, .md-tabs-bar, input, select')) { tracking = false; return; }
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  ov.addEventListener('touchend', e => {
+    if (!tracking || !ov.classList.contains('open')) return;
+    tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx;
+    const dy = t.clientY - sy;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      // Swipe right-to-left (dx < 0) => next tab (+1); swipe left-to-right (dx > 0) => prev tab (-1)
+      stepMachineTab(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeSheetModal();
 });
 
-// ──────── Download: CSV from Sheet data (all machines, common columns) ────────
 function downloadSheet(e) {
   e.preventDefault();
   let rows = [COMMON_COLS.map(s => s[0])];
@@ -1527,7 +1682,6 @@ function downloadSheet(e) {
   downloadCSV(rows, 'factory_sheet_data.csv');
 }
 
-// ──────── Download: Dashboard summary report ────────
 function downloadReport(e) {
   e.preventDefault();
   const headers = ['Machine','Machine ID','Status','Operator','Shift','Job / Work Order','Last Output (pcs)','Progress%','Run Duration','Last Update'];
@@ -1551,14 +1705,12 @@ function downloadCSV(rows, filename) {
   a.href = URL.createObjectURL(blob); a.download = filename; a.click();
 }
 
-// ──────── Auto refresh every 30s ────────
 fetchAll();
 setInterval(fetchAll, 30000);
 
 // ══════════════════════════════════════════════
 //  DASHBOARD - This Hour / Day / Week / Month / Quarter / Year
 // ══════════════════════════════════════════════
-// Real production targets per RUN-HOUR (change here if the standard changes)
 const TARGETS = {
   PM00201: { rate: 5600, unit: 'pcs' },
   PM00134: { rate: 600, unit: 'sheets' },
@@ -1572,11 +1724,8 @@ const fDur = s => `${Math.floor(s / 3600)}h ${p2(Math.floor(s % 3600 / 60))}m`;
 const tone = p => p == null ? 'var(--text-dim)' : p >= 100 ? 'var(--green)' : p >= 85 ? '#f5a524' : 'var(--red)';
 const toneC = p => p == null ? cssVar('--muted') : p >= 100 ? cssVar('--green') : p >= 85 ? '#f5a524' : cssVar('--red');
 const shiftName = s => { s = String(s || '').trim(); return /^(a|day)$/i.test(s) ? 'Day' : /^(b|night)$/i.test(s) ? 'Night' : (s || 'n/a'); };
-// output measure per machine: die cutting counts sheets, the others count pcs
 const outOf = (mid, r) => kindOf(mid) === 'diecut' ? (parseFloat(String(r[C.counterM]).replace(/,/g, '')) || 0) : pcsOf(mid, r);
 
-// Each record = one run interval ending at its timestamp. Output is spread evenly over that interval,
-// so hourly / daily buckets get their fair share.
 function buildSegments() {
   MACHINES.forEach(mid => {
     SEG[mid] = (allRows[mid] || []).map(r => {
@@ -1597,8 +1746,8 @@ function agg(mid, a, b, byShift, shf = _shift) {
   return { out, run, sh };
 }
 
-const BD = 6 * 36e5;      // Bangladesh time = UTC+6 (no daylight saving)
-const DAY_START = 6;       // production day runs 6:00 AM to 6:00 AM
+const BD = 6 * 36e5;
+const DAY_START = 6;
 const bdMake = (y, mo, d, h = 0, mi = 0) => Date.UTC(y, mo, d, h, mi) - BD;
 const bdFmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { ...o, timeZone: 'Asia/Dhaka' });
 const bdH = t => new Date(t + BD).getUTCHours();
@@ -1606,7 +1755,7 @@ const hLab = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 
 function periodInfo(p, sh = 0) {
   const nowT = Date.now(), S = DAY_START, DAY = 864e5, bk = [];
-  const base = new Date(nowT + BD - S * 36e5);   // shifted so a production day behaves like a calendar day
+  const base = new Date(nowT + BD - S * 36e5);
   let y = base.getUTCFullYear(), mo = base.getUTCMonth(), d = base.getUTCDate();
   if (p === 'day') d -= sh; else if (p === 'week') d -= 7 * sh; else if (p === 'month') mo -= sh; else if (p === 'quarter') mo -= 3 * sh; else if (p === 'year') y -= sh;
   const nd = new Date(Date.UTC(y, mo, d)); y = nd.getUTCFullYear(); mo = nd.getUTCMonth(); d = nd.getUTCDate();
@@ -1623,7 +1772,7 @@ function periodInfo(p, sh = 0) {
     sub = `Production day: ${hLab(S)} to ${hLab(S)} next day · Day + Night shift`; kind = 'Hourly';
     for (let i = 0; i < 24; i++) add(a + i * 36e5, a + (i + 1) * 36e5, hLab(bdH(a + i * 36e5)));
   } else if (p === 'week') {
-    const off = (base.getUTCDay() + 1) % 7;   // week runs Saturday to Friday
+    const off = (base.getUTCDay() + 1) % 7;
     a = bdMake(y, mo, d - off, S); b = a + 7 * DAY;
     label = `${bdFmt(a, { day: 'numeric', month: 'short' })} – ${bdFmt(b - DAY, { day: 'numeric', month: 'short', year: 'numeric' })}`;
     sub = `Saturday to Friday · each day ${hLab(S)} to ${hLab(S)}`; kind = 'Daily';
@@ -1643,10 +1792,8 @@ function periodInfo(p, sh = 0) {
   return { a, b, bk: bk.filter(x => x.s <= nowT), label, sub, kind, now: nowT };
 }
 
-// Optional: give loss codes real names, e.g. { L1: 'Job change', L2: 'Plate change' }
 const LOSS_NAMES = {};
 
-// loss time per code for rows recorded inside the period
 function lossStats(mid, P) {
   const codes = kindOf(mid) === 'diecut' ? LOSS_DIECUT : LOSS_CODES, sums = {}; let tot = 0;
   (allRows[mid] || []).forEach(r => {
@@ -1656,7 +1803,6 @@ function lossStats(mid, P) {
   return { list: Object.entries(sums).sort((x, y) => y[1] - x[1]), tot };
 }
 
-// same-length slice of the previous period (like-for-like comparison)
 function prevPeriod(p, P) {
   const S = DAY_START, DAY = 864e5, el = Math.max(0, Math.min(P.now, P.b) - P.a);
   const x = new Date(P.a + BD - S * 36e5), y = x.getUTCFullYear(), mo = x.getUTCMonth();
@@ -1665,13 +1811,10 @@ function prevPeriod(p, P) {
   return { a, b: Math.min(a + el, P.a), name: { hour: 'previous hour', day: 'yesterday', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[p] };
 }
 
-
-
 function goP(n) { _off = Math.max(0, _off + n); renderDash(); }
 function goCur() { _off = 0; renderDash(); }
 function setShift(x) { _shift = x; renderDash(); }
 function setHm(mid) { _hm = mid; renderDash(); }
-// jump to the period that contains a chosen calendar date
 function jumpTo(v) {
   const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return;
   const ts = bdMake(+m[1], +m[2] - 1, +m[3], DAY_START + 1);
@@ -1679,7 +1822,6 @@ function jumpTo(v) {
   for (let k = 0; k < 4000; k++) { if (ts >= periodInfo(_dp, k).a) { _off = k; break; } }
   renderDash();
 }
-// operators: names are matched ignoring vowels and case, so Rafiqul / rfiqul count as one person
 const opKey = n => String(n || '').toLowerCase().replace(/[^a-z]/g, '').replace(/[aeiou]/g, '');
 function opStats(P) {
   const G = {};
@@ -1695,7 +1837,6 @@ function opStats(P) {
     return { ...g, name: nm.charAt(0).toUpperCase() + nm.slice(1), perf: g.out / (T.rate * g.run / 3600) * 100, rate: g.out / (g.run / 3600) };
   }).sort((x, y) => y.perf - x.perf);
 }
-// jobs: the latest record of each job inside the period
 function jobStats(P) {
   const J = {};
   MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => (allRows[mid] || []).forEach(r => {
@@ -1706,14 +1847,12 @@ function jobStats(P) {
   }));
   return Object.values(J).sort((x, y) => y.t - x.t);
 }
-// one-page PDF report: switch to a light print theme, redraw the charts, then open the print dialog
 function printReport() {
   document.documentElement.classList.add('pp'); renderDash();
   setTimeout(() => window.print(), 400);
 }
 window.addEventListener('afterprint', () => { if (document.documentElement.classList.contains('pp')) { document.documentElement.classList.remove('pp'); renderDash(); } });
 
-// swipe left / right (or arrow keys) to move between This Hour ... This Year
 function tabStep(n) {
   const j = PER.findIndex(x => x[0] === _dp) + n;
   if (j < 0 || j >= PER.length) return;
@@ -1741,7 +1880,6 @@ document.addEventListener('keydown', e => {
 });
 
 let _dd = null;
-// Download the currently selected Dashboard tab as an Excel file
 function exportDashExcel() {
   if (typeof XLSX === 'undefined') { alert('Excel library could not load. Check the internet connection and try again.'); return; }
   if (!_dd) return;
@@ -1921,7 +2059,6 @@ function renderDash() {
   ] }, options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: dimc, boxWidth: 10, font: { size: 10 } } } }, scales: axes() } }));
 }
 
-// ──────── Helpers ────────
 function hmsToSec(hms) {
   if (!hms || hms === '–') return 0;
   const parts = String(hms).split(':');
