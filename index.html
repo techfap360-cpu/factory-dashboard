@@ -749,6 +749,28 @@
   .card-header { gap: 10px; }
   .status-badge { white-space: nowrap; }
   .tm-id { font-size: 13px !important; }
+
+.machine-card{cursor:pointer}
+.machine-detail-overlay{display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.85);overflow-y:auto;padding:14px}
+.machine-detail-overlay.open{display:flex;justify-content:center;align-items:flex-start}
+.machine-detail{width:100%;max-width:1080px;margin:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.md-head{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--surface2)}
+.md-title{font:700 22px Rajdhani,sans-serif;color:var(--accent)}
+.md-subtitle{font-size:11px;color:var(--text-dim);margin-top:4px}
+.md-head button,.md-filter button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer}
+.md-filter{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px}
+.md-filter button.active{background:var(--accent);color:#111}
+.md-content{padding:16px;display:flex;flex-direction:column;gap:14px}
+.md-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.md-kpi,.md-panel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px}
+.md-kpi strong{display:block;font:700 25px Rajdhani,sans-serif;color:var(--accent)}
+.md-kpi span{font-size:10px;color:var(--text-dim);text-transform:uppercase}
+.md-panel h3{font:700 14px Rajdhani,sans-serif;color:var(--accent);margin-bottom:10px}
+.md-chart{height:250px}.md-table-wrap{overflow:auto}
+.md-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+.md-table th,.md-table td{padding:8px;border-bottom:1px solid var(--border);text-align:left}
+.md-table th{color:var(--text-dim);font-size:10px}
+@media(max-width:600px){.machine-detail-overlay{padding:5px}.md-content{padding:9px}.md-chart{height:210px}}
 </style>
 <script>
   try { var _t = localStorage.getItem('dash-theme'); if (_t) document.documentElement.setAttribute('data-theme', _t); } catch(e) {}
@@ -835,7 +857,7 @@
   </div>
 </div>
 
-<!-- ── Google-Sheet-style viewer modal ── -->
+<div class="machine-detail-overlay" id="machine-detail-overlay" onclick="if(event.target===this)closeMachineDashboard()"><div class="machine-detail"><div class="md-head"><div><div class="md-title" id="md-title">MACHINE DASHBOARD</div><div class="md-subtitle" id="md-subtitle"></div></div><button onclick="closeMachineDashboard()">✕ Close</button></div><div class="md-filter" id="md-filter"></div><div class="md-content" id="md-content"></div></div></div>\n<!-- ── Google-Sheet-style viewer modal ── -->
 <div class="sheet-modal-overlay" id="sheet-modal-overlay" onclick="if(event.target===this) closeSheetModal()">
   <div class="sheet-modal">
     <div class="sheet-modal-header">
@@ -1280,7 +1302,7 @@ function renderCard(mid, row) {
       </div>`;
 
   return `
-  <div class="machine-card status-${status}" id="card-${mid}">
+  <div class="machine-card status-${status}" id="card-${mid}" onclick="openMachineDashboard('${mid}',event)">
     <div class="card-header">
       <div class="machine-id">${cfg.title}</div>
       <div class="status-badge ${badgeClass}">${badgeText}</div>
@@ -1462,6 +1484,33 @@ function viewMachineSheet(e, mid) {
 function closeSheetModal() {
   document.getElementById('sheet-modal-overlay').classList.remove('open');
   document.body.style.overflow = '';
+}
+
+
+let _detailMachine=null,_detailPeriod='day',_detailOffset=0,_detailChart=null;
+function openMachineDashboard(mid,event){if(event&&event.target.closest('a,.wastage-toggle'))return;_detailMachine=mid;_detailPeriod='day';_detailOffset=0;document.getElementById('machine-detail-overlay').classList.add('open');document.body.style.overflow='hidden';renderMachineDashboard();}
+function closeMachineDashboard(){document.getElementById('machine-detail-overlay').classList.remove('open');document.body.style.overflow='';if(_detailChart){_detailChart.destroy();_detailChart=null;}}
+function setMachinePeriod(p){_detailPeriod=p;_detailOffset=0;renderMachineDashboard();}
+function moveMachinePeriod(n){_detailOffset=Math.max(0,_detailOffset+n);renderMachineDashboard();}
+function setMachineShift(v){_shift=v;renderMachineDashboard();}
+function renderMachineDashboard(){
+ if(!_detailMachine)return;if(_detailChart){_detailChart.destroy();_detailChart=null;}
+ const mid=_detailMachine,T=TARGETS[mid],cfg=MACHINE_CFG[mid],P=periodInfo(_detailPeriod,_detailOffset);
+ const g=agg(mid,P.a,P.b,true),prevP=prevPeriod(_detailPeriod,P),prev=agg(mid,prevP.a,prevP.b).out;
+ const target=T.rate*g.run/3600,perf=target>0?g.out/target*100:null,rate=g.run>0?g.out/(g.run/3600):0;
+ const elapsed=Math.max((Math.min(P.now,P.b)-P.a)/36e5,1/60),avail=Math.min(100,g.run/3600/elapsed*100),delta=prev>0?(g.out-prev)/prev*100:null;
+ const rows=(allRows[mid]||[]).filter(r=>{const t=new Date(r[C.timestamp]).getTime();return t>=P.a&&t<P.b&&(_shift==='all'||shiftName(r[C.shift])===_shift);}).sort((a,b)=>new Date(b[C.timestamp])-new Date(a[C.timestamp]));
+ const operators={};rows.forEach(r=>{const n=r[C.operator]||'Unknown';if(!operators[n])operators[n]={out:0,run:0,count:0};operators[n].out+=outOf(mid,r);operators[n].run+=hmsToSec(formatDuration(r[C.runDuration]));operators[n].count++;});
+ const ops=Object.entries(operators).sort((a,b)=>b[1].out-a[1].out),loss=kindOf(mid)==='cutfold'?null:lossStats(mid,P);
+ document.getElementById('md-title').textContent=cfg.title+' · '+mid;
+ document.getElementById('md-subtitle').textContent=P.label+' · '+P.sub+' · Status: '+(allData[mid]?.[C.status]||'No data');
+ document.getElementById('md-filter').innerHTML=`${['hour','day','week','month','year'].map(x=>`<button class="${_detailPeriod===x?'active':''}" onclick="setMachinePeriod('${x}')">${x.toUpperCase()}</button>`).join('')}<button onclick="moveMachinePeriod(1)">◀ Older</button><button onclick="moveMachinePeriod(-1)" ${_detailOffset===0?'disabled':''}>Newer ▶</button><button onclick="_detailOffset=0;renderMachineDashboard()">Current</button>${['all','Day','Night'].map(x=>`<button class="${_shift===x?'active':''}" onclick="setMachineShift('${x}')">${x==='all'?'All shifts':x+' shift'}</button>`).join('')}`;
+ const opHtml=ops.length?`<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Operator</th><th>Records</th><th>Output</th><th>Run Time</th><th>Output / Run Hr</th></tr></thead><tbody>${ops.map(([n,x])=>`<tr><td>${n}</td><td>${x.count}</td><td>${fN(x.out)} ${T.unit}</td><td>${fDur(x.run)}</td><td>${x.run?fN(x.out/(x.run/3600)):'–'}</td></tr>`).join('')}</tbody></table></div>`:'No operator data.';
+ const recHtml=rows.length?`<div class="md-table-wrap"><table class="md-table"><thead><tr><th>Date / Time</th><th>Operator</th><th>Shift</th><th>Job / Work Order</th><th>Output</th><th>Run Time</th><th>Status</th></tr></thead><tbody>${rows.slice(0,25).map(r=>`<tr><td>${formatDate(r[C.timestamp])} ${formatTime(r[C.timestamp])}</td><td>${r[C.operator]||'–'}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job]||'–'}</td><td>${fN(outOf(mid,r))} ${T.unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status]||'–'}</td></tr>`).join('')}</tbody></table></div>`:'No production records.';
+ const lossHtml=loss?`<div class="md-panel"><h3>LOSS / WASTAGE ANALYSIS</h3>${loss.list.length?loss.list.slice(0,8).map(([c,v])=>`<div class="ls-row"><span class="ls-c">${c}</span><div class="ls-b"><i style="width:${loss.tot?v/loss.tot*100:0}%"></i></div><span class="ls-v">${fDur(v)}</span></div>`).join(''):'No loss recorded.'}</div>`:'';
+ document.getElementById('md-content').innerHTML=`<div class="md-kpis"><div class="md-kpi"><strong>${fN(g.out)}</strong><span>Total Output (${T.unit})</span></div><div class="md-kpi"><strong>${perf==null?'–':perf.toFixed(1)+'%'}</strong><span>Performance vs Target</span></div><div class="md-kpi"><strong>${fN(target)}</strong><span>Target at Run Time</span></div><div class="md-kpi"><strong>${fDur(g.run)}</strong><span>Total Run Time</span></div><div class="md-kpi"><strong>${fN(rate)}</strong><span>${T.unit} / Run Hour</span></div><div class="md-kpi"><strong>${avail.toFixed(1)}%</strong><span>Availability</span></div></div><div class="md-panel"><h3>PRODUCTION TREND · OUTPUT VS TARGET</h3><div class="md-chart"><canvas id="md-production-chart"></canvas></div></div><div class="md-kpis"><div class="md-kpi"><strong>${delta==null?'–':(delta>=0?'+':'')+delta.toFixed(1)+'%'}</strong><span>Vs Previous ${prevP.name}</span></div><div class="md-kpi"><strong>${rows.length}</strong><span>Production Records</span></div></div><div class="md-panel"><h3>OPERATOR PERFORMANCE</h3>${opHtml}</div>${lossHtml}<div class="md-panel"><h3>RECENT PRODUCTION RECORDS</h3>${recHtml}</div>`;
+ const labels=P.bk.map(x=>x.l),points=P.bk.map(x=>agg(mid,x.s,x.e)),canvas=document.getElementById('md-production-chart');
+ if(canvas&&typeof Chart!=='undefined')_detailChart=new Chart(canvas,{data:{labels,datasets:[{type:'bar',label:'Output ('+T.unit+')',data:points.map(x=>Math.round(x.out)),backgroundColor:cssVar('--blue'),borderRadius:4},{type:'line',label:'Target at run time',data:points.map(x=>Math.round(T.rate*x.run/3600)),borderColor:cssVar('--green'),borderDash:[5,4],borderWidth:2,pointRadius:2,tension:.25}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:cssVar('--text-dim')}}},scales:{x:{ticks:{color:cssVar('--text-dim')},grid:{display:false}},y:{beginAtZero:true,ticks:{color:cssVar('--text-dim')},grid:{color:cssVar('--border')}}}}});
 }
 
 document.addEventListener('keydown', (e) => {
@@ -1887,7 +1936,7 @@ function secToHms(sec) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeAnalyticsHub(); closeSheetModal(); }
+  if (e.key === 'Escape') { closeAnalyticsHub(); closeSheetModal(); closeMachineDashboard(); }
 });
 </script>
 </body>
