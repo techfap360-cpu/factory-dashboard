@@ -1291,7 +1291,6 @@ function renderCard(mid, row) {
       ${progressHTML}
       ${wastageHTML}
       <div class="card-download">
-        <a class="dl-btn-mini" href="#" style="color:var(--accent);border-color:var(--accent);font-weight:700" onclick="openMachineDash(event, '${mid}')">📊 Open ${mid} Dashboard</a>
         <a class="dl-btn-mini" href="#" onclick="downloadMachineSheet(event, '${mid}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
           Download ${mid} Sheet (CSV)
@@ -1698,7 +1697,6 @@ function cardClick(e, mid) {
   if (e.target.closest('a, button, .wastage-toggle, .wastage-grid')) return;
   openAnalyticsHub('day', mid);
 }
-function openMachineDash(e, mid) { e.preventDefault(); e.stopPropagation(); openAnalyticsHub('day', mid); }
 
 // single-machine view: KPI strip and live status card
 function kpiOne(m) {
