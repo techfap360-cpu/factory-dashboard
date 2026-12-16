@@ -316,16 +316,36 @@
   .w-item .w-time { font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 600; }
 
   /* Per-machine download */
-  .card-download { padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .card-download { padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px; display: flex; flex-direction: row; align-items: stretch; gap: 8px; }
   .dl-btn-mini {
     display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; padding: 9px 14px; border-radius: 7px; border: 1px solid var(--border);
-    background: var(--surface2); color: var(--text-dim);
-    cursor: pointer; font-family: 'Inter', sans-serif; font-size: 12px;
+    flex: 1 1 0; min-width: 0; padding: 9px 8px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text-dim); text-align: center; line-height: 1.25;
+    cursor: pointer; font-family: 'Inter', sans-serif; font-size: 11.5px;
     text-decoration: none; transition: border-color .2s, color .2s, background .2s;
   }
   .dl-btn-mini:hover { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb),.06); }
   .dl-btn-mini svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .dl-btn-mini.ws-btn { border-color: rgba(var(--accent-rgb),.5); color: var(--accent); }
+  @media (max-width: 420px) { .dl-btn-mini { flex-direction: column; gap: 4px; font-size: 10.5px; padding: 8px 4px; } }
+
+  /* ── Worksheet viewer ── */
+  .ws-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 14px; padding:10px 18px; background:#fff; border-bottom:1px solid #dadce0; flex-shrink:0; font-family:'Inter',sans-serif; }
+  .ws-field { display:flex; flex-direction:column; gap:3px; font-size:11px; color:#5f6368; }
+  .ws-field input, .ws-field select { font-family:'Inter',sans-serif; font-size:13px; color:#202124; border:1px solid #dadce0; border-radius:4px; padding:5px 8px; background:#fff; min-width:0; }
+  .ws-field input[type=number] { width:76px; }
+  .ws-field input[type=date] { width:140px; }
+  .ws-field select { width:96px; }
+  .ws-note { font-size:11px; color:#80868b; align-self:center; }
+  .ws-pdf { background:#1a73e8; color:#fff; border-color:#1a73e8; }
+  .ws-pdf:hover { background:#1765cc; }
+  .ws-table td, .ws-table th { padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+  .ws-table td.ws-wrap { white-space: normal; }
+  .ws-table td.ws-head { font-weight: 700; background: #f1f3f4; text-align: center; }
+  .ws-table td.ws-title { font-weight: 700; font-size: 15px; }
+  .ws-table td.ws-edit { background: #e8f0fe; font-weight: 700; }
+  .ws-table td.ws-num { text-align: right; }
+  @media (max-width: 600px) { .sheet-modal-overlay { padding: 8px; } .sheet-modal { height: 94vh; } .ws-toolbar { padding: 8px 10px; gap: 8px 10px; } }
 
   /* Download bar */
   .download-bar {
@@ -855,13 +875,41 @@
   </div>
 </div>
 
+<!-- ── Worksheet viewer modal ── -->
+<div class="sheet-modal-overlay" id="ws-overlay" onclick="if(event.target===this) closeWorksheet()">
+  <div class="sheet-modal">
+    <div class="sheet-modal-header">
+      <div class="sheet-modal-title">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0f9d58" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>
+        <span id="ws-title">Worksheet</span>
+      </div>
+      <div class="sheet-modal-actions">
+        <button class="sheet-modal-dl ws-pdf" id="ws-pdf-btn" onclick="downloadWorksheetPDF()">⬇ PDF</button>
+        <button class="sheet-modal-close" onclick="closeWorksheet()">✕</button>
+      </div>
+    </div>
+    <div class="ws-toolbar">
+      <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsChanged()"></label>
+      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged()"><option>Day</option><option>Night</option></select></label>
+      <label class="ws-field">Hour (S)<input type="number" id="ws-s" value="8" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
+      <label class="ws-field">Hour (O)<input type="number" id="ws-o" value="0" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
+      <span class="ws-note" id="ws-note">Date / Shift বদলালে সেই দিনের ডাটা আসবে</span>
+    </div>
+    <div class="sheet-modal-body" id="ws-body">
+      <div class="no-data" id="ws-loading" style="color:#5f6368">Loading…</div>
+      <div id="ws-capture" style="display:inline-block;background:#fff"><table class="sheet-table ws-table" id="ws-table"></table></div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ──────────────────────────────────────────────
 // CONFIG - each machine reads its own Google Sheet (link-view access is enough)
 // ──────────────────────────────────────────────
 const MACHINE_CFG = {
   PM00201: { title: 'Flexo Printing M/C - PM00201', kind: 'flexo',
-             sheetId: '1e4YvwDK0_pvIe3IR9KXaFdZ2_lroyaBia7IL8PsRP08', tab: '',
+             sheetId: '1e4YvwDK0_pvIe3IR9KXaFdZ2_lroyaBia7IL8PsRP08', tab: 'PM00201',
+             worksheetId: '1Eucn05cFoQCMieOs8K8gOARaQ7J7_INHwdUcxdsU_R0', worksheetTab: 'PM00201',
              speedMax: 50, speedLabel: 'Speed (0–50)' },
   PM00134: { title: 'Die Cutting M/C - PM00134', kind: 'diecut',
              sheetId: '1pR2wS4jttdUmeE8JGp5_6ayvWiqYNtVr4SvWP5-BVsk', tab: '',
@@ -882,9 +930,9 @@ const C = {
   speed:14, runDuration:15, status:16,
   L1:17,L2:18,L3:19,L4:20,L5:21,L6:22,L7:23,L8:24,L9:25,L10:26,
   L11:27,L12:28,L13:29,L14:30,L15:31,L16:32,L17:33,L18:34,
-  D1:35,D2:36,D3:37, setup:38, dieCat:39, perHr:40
+  D1:35,D2:36,D3:37, setup:38, dieCat:39, perHr:40, procFr:41, procBk:42
 };
-const ROW_LEN = 41;
+const ROW_LEN = 43;
 
 const LOSS_CODES = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12','L13','L14','L15','L16','L17','L18','D1','D2','D3'];
 const LOSS_DIECUT = LOSS_CODES.filter(c => !/^L1[5-8]$/.test(c));
@@ -942,21 +990,22 @@ function parseCSV(t) {
   return rows;
 }
 
-// date text (+ optional time text) -> local ISO string without timezone, '' if invalid
+// date text (+ optional time text) -> ISO string in Bangladesh time (+06:00), '' if invalid
+// accepts 2026-12-11 01:25:34, 11/12/2026 1:25:34 PM, 11-12-2026, 11 Dec 2026 ...
 function isoFrom(dateStr, timeStr) {
   const ds = String(dateStr || '').trim();
-  let y, mo, d, hh = 0, mi = 0, ss = 0, m;
-  if ((m = ds.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/))) {
-    d = +m[1]; mo = +m[2]; y = +m[3];
-    if (m[4] !== undefined) { hh = +m[4]; mi = +m[5]; ss = +(m[6] || 0); }
-  } else if ((m = ds.match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{2,4})/))) {
-    d = +m[1]; mo = MON[m[2].toLowerCase()]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
-  } else return '';
-  if (!mo) return '';
-  const ts = String(timeStr || '').trim();
-  if ((m = ts.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/))) {
-    hh = +m[1]; mi = +m[2]; ss = +(m[3] || 0);
-    if (m[4]) { const pm = /p/i.test(m[4]); if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; }
+  let y, mo, d, m;
+  if ((m = ds.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = ds.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else if ((m = ds.match(/^(\d{1,2})[\s\-]+([A-Za-z]{3})[a-z]*[\s\-,]+(\d{2,4})/))) { d = +m[1]; mo = MON[m[2].toLowerCase()]; y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; }
+  else return '';
+  if (!mo || mo > 12 || d > 31) return '';
+  const tre = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?/;
+  const t = ds.slice(m[0].length).match(tre) || String(timeStr || '').match(tre);
+  let hh = 0, mi = 0, ss = 0;
+  if (t) {
+    hh = +t[1]; mi = +t[2]; ss = +(t[3] || 0);
+    if (t[4]) { const pm = /p/i.test(t[4]); if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; }
   }
   return `${y}-${p2(mo)}-${p2(d)}T${p2(hh)}:${p2(mi)}:${p2(ss)}+06:00`;
 }
@@ -969,16 +1018,24 @@ function pctFrac(s) {
 }
 function fillLoss(a, o) { LOSS_CODES.forEach(c => { if (o[c] !== undefined) a[C[c]] = o[c]; }); }
 
+// Google returns cells as displayed: a quantity cell formatted as a percent ("151000.00%") really holds 1510
+const fixNum = v => {
+  const t = String(v === undefined || v === null ? '' : v).trim();
+  return /^-?[\d,]*\.?\d+%$/.test(t) ? String(+(parseFloat(t.replace(/[,%]/g, '')) / 100).toFixed(6)) : v;
+};
+// first non-empty value among several possible column names
+const pick = (o, ...names) => { for (const k of names) { const v = o[k]; if (v !== undefined && v !== '') return v; } return ''; };
+
 const NORMALIZERS = {
   flexo(o) {
     const a = new Array(ROW_LEN).fill('');
-    a[C.timestamp] = isoFrom(o['Timestamp']);
+    a[C.timestamp] = isoFrom(pick(o, 'Timestamp', 'Date Time', 'DateTime', 'Date'), o['Time']);
     a[C.machine] = o['Machine ID']; a[C.operator] = o['Operator Name']; a[C.operatorId] = o['Operator ID'];
-    a[C.shift] = o['Shift']; a[C.job] = o['Running Job']; a[C.size] = o['Running Job Size'];
-    a[C.length] = o['Length (mm)']; a[C.targetQty] = o['Target Qty']; a[C.extraQty] = o['Extra Qty'];
-    a[C.totalTargetQty] = o['Total Target Qty']; a[C.counterM] = o['Counter (m)']; a[C.counterPcs] = o['Counter (pcs)'];
-    a[C.progress] = pctFrac(o['Progress']); a[C.speed] = o['Machine Avg Speed']; a[C.runDuration] = o['Run Duration'];
-    a[C.status] = o['Status']; fillLoss(a, o);
+    a[C.shift] = o['Shift']; a[C.job] = pick(o, 'Running Job', 'Work Order', 'Work Order No.', 'Job No'); a[C.size] = o['Running Job Size'];
+    a[C.length] = o['Length (mm)']; a[C.targetQty] = pick(o, 'Target Qty', 'Order Qty'); a[C.extraQty] = o['Extra Qty'];
+    a[C.totalTargetQty] = o['Total Target Qty']; a[C.counterM] = pick(o, 'Counter (m)', 'Print Mtr', 'Print Mtr.', 'Print Meter'); a[C.counterPcs] = pick(o, 'Counter (pcs)', 'Print Qty');
+    a[C.progress] = pctFrac(pick(o, 'Progress', 'Progress %', 'Achievement %')); a[C.speed] = pick(o, 'Machine Avg Speed', 'Avg Speed', 'Machine Speed', 'Speed'); a[C.runDuration] = pick(o, 'Run Duration', 'Production Time (min)', 'Production Time', 'Run Time', 'Duration');
+    a[C.status] = pick(o, 'Status', 'M/C Status', 'Machine Status'); a[C.dieCat] = o['Label Ref.']; a[C.setup] = o['Setup Time']; a[C.procFr] = o['Process Fr (C)']; a[C.procBk] = o['Process BK (C)']; fillLoss(a, o);
     return a;
   },
   diecut(o) {
@@ -988,8 +1045,8 @@ const NORMALIZERS = {
     a[C.shift] = o['Shift']; a[C.job] = o['Work Order No.']; a[C.size] = o['Process'];
     a[C.length] = o['UPS']; a[C.targetQty] = o['Target Cutting Sheets']; a[C.extraQty] = o['Extra Qty'];
     a[C.totalTargetQty] = o['Total Target Sheets']; a[C.counterM] = o['Cutting Sheets']; a[C.counterPcs] = o['Cutting Qty (Pcs)'];
-    a[C.progress] = pctFrac(o['Progress']); a[C.speed] = o['Machine Avg Speed']; a[C.runDuration] = o['Run Duration'];
-    a[C.status] = o['Status']; a[C.setup] = o['Setup Time (Min)']; a[C.dieCat] = o['Die Category']; fillLoss(a, o);
+    a[C.progress] = pctFrac(pick(o, 'Progress', 'Progress %', 'Achievement %')); a[C.speed] = pick(o, 'Machine Avg Speed', 'Avg Speed', 'Machine Speed', 'Speed'); a[C.runDuration] = pick(o, 'Run Duration', 'Production Time (min)', 'Production Time', 'Run Time', 'Duration');
+    a[C.status] = pick(o, 'Status', 'M/C Status', 'Machine Status'); a[C.setup] = o['Setup Time (Min)']; a[C.dieCat] = o['Die Category']; fillLoss(a, o);
     return a;
   },
   cutfold(o) {
@@ -1006,6 +1063,7 @@ const NORMALIZERS = {
 };
 
 // ──────── Fetch one machine ────────
+const LOADINFO = {};   // what was read from each sheet (shown on the card when no data is usable)
 async function fetchMachine(machineId) {
   const cfg = MACHINE_CFG[machineId];
   let url = `https://docs.google.com/spreadsheets/d/${cfg.sheetId}/gviz/tq?tqx=out:csv`;
@@ -1013,13 +1071,23 @@ async function fetchMachine(machineId) {
   const resp = await fetch(url, { cache: 'no-store' });
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const table = parseCSV(await resp.text());
-  const head = table[0].map(h => h.trim());
-  const norm = NORMALIZERS[cfg.kind];
-  const rows = table.slice(1).map(r => {
-    const o = {}; head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
-    return norm(o);
+  const nk = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  // the header row may sit below a title banner: find the row that has Machine ID plus a date column
+  let hi = table.slice(0, 25).findIndex(r => { const k = r.map(nk); return k.includes('machineid') && (k.includes('timestamp') || k.includes('date')); });
+  const found = hi >= 0; if (!found) hi = 0;
+  const head = (table[hi] || []).map(h => String(h).trim());
+  const norm = NORMALIZERS[cfg.kind], raw = table.slice(hi + 1);
+  const rows = raw.map(r => {
+    const o = {}; head.forEach((h, i) => { if (!h) return; const v = (r[i] || '').trim(); const k = nk(h); if (o[h] === undefined || o[h] === '') o[h] = v; if (o[k] === undefined || o[k] === '') o[k] = v; });   // repeated column names: first non-empty value wins
+    // header names are matched ignoring case, spaces and punctuation
+    const a = norm(new Proxy(o, { get: (t, k) => { if (typeof k !== 'string') return undefined; const v = t[k]; return (v !== undefined && v !== '') ? v : (t[nk(k)] !== undefined ? t[nk(k)] : v); } }));
+    [C.length, C.targetQty, C.extraQty, C.totalTargetQty, C.counterM, C.counterPcs].forEach(i => { a[i] = fixNum(a[i]); });
+    a.raw = r;   // keep the untouched sheet row for diagnostics
+    return a;
   }).filter(a => a[C.timestamp]);
   rows.sort((x, y) => x[C.timestamp] < y[C.timestamp] ? -1 : x[C.timestamp] > y[C.timestamp] ? 1 : 0);
+  const di = head.findIndex(h => /^(timestamp|date)$/i.test(h));
+  LOADINFO[machineId] = { head, found, total: raw.length, valid: rows.length, headers: head.filter(Boolean), sample: di >= 0 && raw[0] ? (raw[0][di] || '') : '' };
   return rows;
 }
 
@@ -1033,13 +1101,13 @@ async function fetchAll() {
       allRows[mid] = rows;
       allData[mid] = rows.length ? rows[rows.length - 1] : null;
     } catch (e) {
-      allData[mid] = null;
+      allData[mid] = null; LOADINFO[mid] = { error: e.message };
       errors.push(`${mid}: ${e.message}`);
     }
   }));
 
-  renderDashboard();
   buildSegments();
+  renderDashboard();
   const t = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka' });
   document.getElementById('sync-text').textContent =
     errors.length ? `Errors (${t})` : `Updated ${t}`;
@@ -1173,6 +1241,17 @@ function renderCard(mid, row) {
   const v = (idx) => (row && row[idx] !== undefined && row[idx] !== '') ? row[idx] : '–';
   const pct = row ? Math.round((parseFloat(row[C.progress]) || 0) * 100) : 0;
   const progress_pct = Math.min(pct, 100);
+  const li = LOADINFO[mid];
+  let blankHTML = '';
+  if (row && kind !== 'cutfold' && row.raw && li && li.head) {
+    const keys = [['Job', C.job], ['Base Qty', C.targetQty], ['Counter (m)', C.counterM], ['Counter (pcs)', C.counterPcs], ['Run Duration', C.runDuration]];
+    const bl = keys.filter(([, i]) => row[i] === '' || row[i] === undefined).map(k => k[0]);
+    if (bl.length >= 2) {
+      const raw = li.head.map((h, i) => row.raw[i] !== undefined && String(row.raw[i]).trim() !== '' ? `${h}: ${String(row.raw[i]).trim()}` : null).filter(Boolean);
+      blankHTML = `<div style="font-size:10px;line-height:1.5;color:#f5a524;padding:6px 0;word-break:break-word">⚠ Empty in the latest sheet row: ${bl.join(', ')}.<br>Row as read: ${raw.join(' · ')}</div>`;
+    }
+  }
+  const diagHTML = (!row && li) ? `<div style="font-size:11px;line-height:1.5;color:var(--red);padding:6px 0;word-break:break-word">⚠ ${li.error ? 'Load error: ' + li.error : `Sheet read: ${li.valid} usable of ${li.total} rows · header row ${li.found ? 'found' : 'NOT found'} · first date text: "${li.sample || '-'}" · columns: ${li.headers.slice(0, 30).join(', ')}`}</div>` : '';
   const dim = 'color:var(--text-dim)';
   const infoRow = (label, html) => `<div class="info-row"><span class="info-label">${label}</span><span class="info-value">${html}</span></div>`;
   const chip = (val, lab, hi) => `<div class="chip${hi ? ' highlight' : ''}"><div class="c-val">${val}</div><div class="c-lab">${lab}</div></div>`;
@@ -1201,12 +1280,15 @@ function renderCard(mid, row) {
   if (kind === 'flexo') {
     bodyHTML = `
       ${infoRow('Operator', `${v(C.operator)} <span style="${dim};font-size:12px">#${v(C.operatorId)} · ${v(C.shift)}</span>`)}
-      ${infoRow('Job / Size', `${v(C.job)} <span style="${dim}">/ ${v(C.size)}</span>`)}
+      ${infoRow('Work Order / Size', `${v(C.job)} <span style="${dim}">/ ${v(C.size)}</span>`)}
+      ${row && row[C.dieCat] ? infoRow('Label Ref.', row[C.dieCat]) : ''}
+      ${row && row[C.setup] ? infoRow('Setup Time', formatDuration(row[C.setup])) : ''}
+      ${row && (row[C.procFr] || row[C.procBk]) ? infoRow('Process Fr / BK (C)', `${v(C.procFr)} <span style="${dim}">/</span> ${v(C.procBk)}`) : ''}
       ${infoRow('Length (mm)', v(C.length))}
-      ${infoRow('Run Duration', `<span style="color:var(--blue)">${formatDuration(v(C.runDuration))}</span>`)}
+      ${infoRow('Production Time', `<span style="color:var(--blue)">${formatDuration(v(C.runDuration))}</span>`)}
       <div class="counter-chips">
-        ${chip(v(C.counterPcs), 'Counter (pcs)', true)}${chip(v(C.counterM), 'Counter (m)')}
-        ${chip(v(C.targetQty), 'Base Qty')}${chip(v(C.extraQty), 'Extra Qty')}${chip(v(C.totalTargetQty), 'Total Target')}
+        ${chip(v(C.counterPcs), 'Print Qty', true)}${chip(v(C.counterM), 'Print Mtr')}
+        ${chip(v(C.targetQty), 'Order Qty')}${chip(v(C.extraQty), 'Extra Qty')}${chip(v(C.totalTargetQty), 'Total Target')}
       </div>`;
   } else if (kind === 'diecut') {
     bodyHTML = `
@@ -1222,10 +1304,11 @@ function renderCard(mid, row) {
   } else {
     // Cut & Fold: shift based report
     const rows = allRows[mid] || [];
+    const dP = periodInfo('day'), mP = periodInfo('month');
     const inP = P => r => { const t = new Date(r[C.timestamp]).getTime(); return t >= P.a && t < P.b; };
-    const todayQty = rows.filter(inP(periodInfo('day'))).reduce((s, r) => s + pcsOf(mid, r), 0);
-    const monthRows = rows.filter(inP(periodInfo('month')));
-    const monthQty = monthRows.reduce((s, r) => s + pcsOf(mid, r), 0);
+    const todayQty = agg(mid, dP.a, dP.b, false, 'all').out;
+    const monthRows = rows.filter(inP(mP));
+    const monthQty = agg(mid, mP.a, mP.b, false, 'all').out;
     const avgQty = monthRows.length ? Math.round(monthQty / monthRows.length) : 0;
     bodyHTML = `
       ${infoRow('Last Shift', `${v(C.shift)} <span style="${dim};font-size:12px">${row ? formatDate(row[C.timestamp]) + ' · ' + formatTime(row[C.timestamp]) : ''}</span>`)}
@@ -1287,18 +1370,22 @@ function renderCard(mid, row) {
       <div class="status-badge ${badgeClass}">${badgeText}</div>
     </div>
     <div class="card-body">
-      ${bodyHTML}
+      ${diagHTML}${blankHTML}${bodyHTML}
       ${progressHTML}
       ${wastageHTML}
       <div class="card-download">
         <a class="dl-btn-mini" href="#" onclick="downloadMachineSheet(event, '${mid}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
-          Download ${mid} Sheet (Excel)
+          <span>Download ${mid} Sheet (Excel)</span>
         </a>
         <a class="dl-btn-mini" href="#" onclick="viewMachineSheet(event, '${mid}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          View ${mid} Sheet
+          <span>View ${mid} Sheet</span>
         </a>
+        ${cfg.worksheetId ? `<a class="dl-btn-mini ws-btn" href="#" onclick="openWorksheet(event, '${mid}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>
+          <span>Worksheet ${mid}</span>
+        </a>` : ''}
       </div>
     </div>
   </div>`;
@@ -1374,10 +1461,12 @@ const progCol = r => r[C.progress] === '' ? '' : Math.round((parseFloat(r[C.prog
 const COLS = {
   flexo: [
     ['Date', r => formatDate(r[C.timestamp])], ['Time', r => formatTime(r[C.timestamp])],
-    ['Machine ID', C.machine], ['Operator', C.operator], ['Operator ID', C.operatorId], ['Shift', C.shift],
-    ['Job', C.job], ['Size', C.size], ['Length(mm)', C.length], ['Target Qty', C.targetQty], ['Extra Qty', C.extraQty],
-    ['Total Target Qty', C.totalTargetQty], ['Counter(m)', C.counterM], ['Counter(pcs)', C.counterPcs],
-    ['Progress', progCol], ['Speed(0-50)', C.speed], ['Run Duration', dur(C.runDuration)], ['Status', C.status],
+    ['Machine ID', C.machine], ['Operator Name', C.operator], ['Operator ID', C.operatorId], ['Shift', C.shift],
+    ['Work Order', C.job], ['Label Ref.', C.dieCat], ['Process Fr (C)', C.procFr], ['Process BK (C)', C.procBk],
+    ['Running Job Size', C.size], ['Length (mm)', C.length], ['Order Qty', C.targetQty], ['Extra Qty', C.extraQty],
+    ['Total Target Qty', C.totalTargetQty], ['Print Mtr', C.counterM], ['Print Qty', C.counterPcs],
+    ['Progress', progCol], ['Machine Avg Speed', C.speed], ['Production Time (min)', dur(C.runDuration)],
+    ['Status', C.status], ['Setup Time', dur(C.setup)],
     ...LOSS_CODES.map(c => [c, dur(C[c])])
   ],
   diecut: [
@@ -1458,6 +1547,269 @@ function viewMachineSheet(e, mid) {
   document.body.style.overflow = 'hidden';
 }
 
+
+// ──────── Worksheet viewer (PM00201 worksheet, only the PM00201 tab) ────────
+const WS = { mid: null, rows: [], loc: {} };
+const WS_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const wsEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function wsParseDate(t) {
+  const m = String(t || '').trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
+  if (m) { const mi = WS_MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase()); if (mi >= 0) return `${m[3]}-${String(mi+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  const d = new Date(t); if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return '';
+}
+function wsFmtDate(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]} ${WS_MON[+m[2]-1]} ${m[1]}` : '';
+}
+function wsNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function wsFmtHr(n) { return Number.isInteger(n) ? String(n) : String(+n.toFixed(2)); }
+
+// find a label cell and return its coordinates
+function wsFind(rows, label, from) {
+  for (let r = from || 0; r < rows.length; r++)
+    for (let c = 0; c < rows[r].length; c++)
+      if (String(rows[r][c]).trim().toLowerCase() === label.toLowerCase()) return { r, c };
+  return null;
+}
+function wsNextNonEmpty(rows, r, c) {
+  for (let k = c + 1; k < rows[r].length; k++) if (String(rows[r][k]).trim() !== '') return k;
+  return c + 1;
+}
+
+async function openWorksheet(e, mid) {
+  e.preventDefault();
+  const cfg = MACHINE_CFG[mid];
+  WS.mid = mid;
+  document.getElementById('ws-title').textContent = `Worksheet ${mid}`;
+  document.getElementById('ws-loading').style.display = 'block';
+  document.getElementById('ws-loading').textContent = 'Loading…';
+  document.getElementById('ws-capture').style.display = 'none';
+  document.getElementById('ws-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${cfg.worksheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(cfg.worksheetTab)}`;
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    let rows = parseCSV(await resp.text());
+    // trim trailing empty rows / columns
+    const hasData = r => r.some(x => String(x).trim() !== '');
+    let last = rows.length - 1; while (last > 0 && !hasData(rows[last])) last--;
+    rows = rows.slice(0, last + 1);
+    let maxC = 0; rows.forEach(r => { for (let c = r.length - 1; c >= 0; c--) if (String(r[c]).trim() !== '') { maxC = Math.max(maxC, c + 1); break; } });
+    rows = rows.map(r => { const a = r.slice(0, maxC); while (a.length < maxC) a.push(''); return a.map(x => String(x == null ? '' : x)); });
+    WS.rows = rows;
+
+    // locate editable cells
+    const loc = {};
+    const d = wsFind(rows, 'Date:'); if (d) loc.date = { r: d.r, c: wsNextNonEmpty(rows, d.r, d.c) };
+    const sh = wsFind(rows, 'Shift:'); if (sh) loc.shift = { r: sh.r, c: wsNextNonEmpty(rows, sh.r, sh.c) };
+    const sL = wsFind(rows, 'S:'); if (sL) loc.s = { r: sL.r, c: sL.c + 1 };
+    const oL = wsFind(rows, 'O:'); if (oL) loc.o = { r: oL.r, c: oL.c + 1 };
+    if (oL) loc.total = { r: oL.r + 1, c: oL.c + 1 };
+    WS.loc = loc;
+    WS.orig = { date: loc.date ? wsParseDate(rows[loc.date.r][loc.date.c]) : '', shift: loc.shift ? rows[loc.shift.r][loc.shift.c].trim().toLowerCase() : '' };
+
+    // defaults: date & shift from the sheet, Hour S = 8, Hour O = 0
+    if (loc.date) document.getElementById('ws-date').value = wsParseDate(rows[loc.date.r][loc.date.c]);
+    if (loc.shift) {
+      const v = rows[loc.shift.r][loc.shift.c].trim(), sel = document.getElementById('ws-shift');
+      if (v && ![...sel.options].some(o => o.value.toLowerCase() === v.toLowerCase())) sel.add(new Option(v, v));
+      const hit = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase()); if (hit) sel.value = hit.value;
+    }
+    document.getElementById('ws-s').value = 8;
+    document.getElementById('ws-o').value = 0;
+    document.getElementById('ws-loading').style.display = 'none';
+    document.getElementById('ws-capture').style.display = 'inline-block';
+    wsChanged();
+  } catch (err) {
+    document.getElementById('ws-loading').textContent = 'Worksheet লোড করা যায়নি: ' + err.message;
+  }
+}
+
+
+// ---- build the worksheet rows for any date + shift from the dashboard records ----
+function wsBuildFromRecords(baseRows, iso, shift) {
+  const rows = baseRows.map(r => r.slice());
+  const DAYMS = 864e5, H = 36e5, off = S_OFF(), dayOf = t => Math.floor((t - off) / DAYMS) * DAYMS + off;
+  const recs = (allRows[WS.mid] || []).filter(r => {
+    const sh = shiftName(r[C.shift]); if (sh.toLowerCase() !== shift.toLowerCase()) return false;
+    const t = new Date(r[C.timestamp]).getTime(); if (isNaN(t)) return false;
+    const ds = dayOf(sh === 'Night' ? t - 12 * H : t - 1000);
+    return new Date(ds).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) === iso;
+  });
+  // header cells
+  const find = (name, fb) => {
+    for (let r = 0; r < Math.min(rows.length, 12); r++) { const c = rows[r].findIndex(x => x.trim().toLowerCase() === name.toLowerCase()); if (c >= 0 && r >= 5) return c; }
+    return fb;
+  };
+  const hr = rows.findIndex(r => r[0].trim() === 'Work Order');
+  if (hr < 0) return { rows, n: 0 };
+  const cl = { wo: 0, label: 1, len: 2, fr: find('Fr (C)', 3), bk: find('Bk (C)', 4), blk: find('No of Block', 5), spd: find('Speed', 6),
+    oq: find('Order QTY', 7), om: find('Order Mtr', 8), pq: find('Print QTY', 9), pm: find('Print Mtr', 10),
+    su: find('Setup Time', 11), pt: find('Production Time', 12), code: find('Code', 13), lt: find('Time (min)', 14), sm: find('Setup (min)', 15), pm2: find('Prod (min)', 16) };
+  let first = hr + 2;
+  let noteRow = rows.findIndex((r, i) => i > first && r[0].trim().toLowerCase() === 'note:');
+  if (noteRow < 0) noteRow = first + 25;
+  const width = rows[0].length, blank = () => new Array(width).fill('');
+  const need = Math.max(recs.length, noteRow - first);
+  const dataRows = [];
+  const head = (LOADINFO[WS.mid] || {}).head || [];
+  const bi = head.findIndex(h => /block/i.test(h) && !/defect/i.test(h));
+  const secOf = v => hmsToSec(formatDuration(v));
+  const f1 = n => (+n).toFixed(1), f2 = n => (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fi = n => Math.round(+n || 0).toLocaleString('en-US');
+  const num = v => parseFloat(String(v).replace(/,/g, '')) || 0;
+  const tot = { om: 0, pm: 0, oq: 0, pq: 0, lt: 0, sm: 0, pm2: 0 };
+  recs.sort((x, y) => x[C.timestamp] < y[C.timestamp] ? -1 : 1);
+  // one row per Work Order: all sizes of the same job are added together
+  const groups = new Map();
+  recs.forEach(r => { const k = String(r[C.job] || '').trim() || ('#' + groups.size); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  groups.forEach(list => {
+    const r0 = list[0], row = blank(), len = num(r0[C.length]);
+    let oq = 0, pq = 0, pmv = 0, setSec = 0, runSec = 0, lossSec = 0, spdW = 0, spdS = 0;
+    const codes = [];
+    list.forEach(r => {
+      const q = num(r[C.counterPcs]);
+      oq += num(r[C.targetQty]); pq += q; pmv += num(r[C.counterM]);
+      setSec += secOf(r[C.setup]); runSec += secOf(r[C.runDuration]);
+      LOSS_CODES.forEach(c => { const x = secOf(r[C[c]]); if (x > 0) { lossSec += x; if (!codes.includes(c)) codes.push(c); } });
+      const sp = num(r[C.speed]); spdW += sp * q; spdS += sp;
+    });
+    const spd = pq > 0 ? spdW / pq : spdS / list.length;
+    const om = oq * len / 1000;
+    row[cl.wo] = r0[C.job] || ''; row[cl.label] = r0[C.dieCat] || ''; row[cl.len] = len ? String(len) : '';
+    row[cl.fr] = r0[C.procFr] || ''; row[cl.bk] = r0[C.procBk] || ''; row[cl.blk] = bi >= 0 && r0.raw ? (r0.raw[bi] || '') : '';
+    row[cl.spd] = spd ? f1(spd) : '';
+    row[cl.oq] = fi(oq); row[cl.om] = f2(om); row[cl.pq] = fi(pq); row[cl.pm] = f2(pmv);
+    row[cl.su] = secToHMS(setSec); row[cl.pt] = secToHMS(runSec);
+    row[cl.code] = codes.join(', '); row[cl.lt] = f1(lossSec / 60); row[cl.sm] = f1(setSec / 60); row[cl.pm2] = f1(runSec / 60);
+    tot.om += om; tot.pm += pmv; tot.oq += oq; tot.pq += pq; tot.lt += lossSec / 60; tot.sm += setSec / 60; tot.pm2 += runSec / 60;
+    dataRows.push(row);
+  });
+  while (dataRows.length < need) dataRows.push(blank());
+  rows.splice(first, noteRow - first, ...dataRows);
+  noteRow = first + dataRows.length;
+  // totals row (the row holding "Total" next to the Note)
+  const tr = rows[noteRow];
+  const tc = tr ? tr.findIndex(x => x.trim().toLowerCase() === 'total') : -1;
+  if (tc >= 0) { tr[tc + 1] = f1(tot.lt); tr[tc + 2] = f1(tot.sm); tr[tc + 3] = f1(tot.pm2); }
+  // output totals in the S row, O row stays 0
+  const L = WS.loc, put = (r, c, v) => { if (rows[r] && c < rows[r].length) rows[r][c] = v; };
+  if (L.s) {
+    const r0 = L.s.r, sc = L.s.c;   // columns: Mtr label, order mtr, print mtr, Pcs label, order qty, print qty
+    const sums = [f2(tot.om), f2(tot.pm), null, fi(tot.oq), fi(tot.pq)];
+    for (let k = 0; k < 5; k++) if (sums[k] !== null) { put(r0, sc + 2 + k, sums[k]); put(r0 + 1, sc + 2 + k, k < 2 ? '0.00' : '0'); put(r0 + 2, sc + 2 + k, sums[k]); }
+  }
+  // staff
+  const sn = wsFind(rows, 'Staff Name:'); const sid = wsFind(rows, 'ID:');
+  if (sn) rows[sn.r][wsNextNonEmptyOrBlank(rows, sn.r, sn.c)] = recs.length ? (recs[recs.length - 1][C.operator] || '') : '';
+  if (sid) rows[sid.r][sid.c + 1] = recs.length ? (recs[recs.length - 1][C.operatorId] || '') : '';
+  return { rows, n: recs.length };
+}
+function secToHMS(t) { t = Math.round(t || 0); const p = n => String(n).padStart(2, '0'); return `${p(Math.floor(t / 3600))}:${p(Math.floor(t % 3600 / 60))}:${p(t % 60)}`; }
+function wsNextNonEmptyOrBlank(rows, r, c) {   // first cell right of a label (blank or not), skipping one empty spacer column
+  return c + 2 < rows[r].length && rows[r][c + 1].trim() === '' && rows[r][c + 2].trim() !== '' ? c + 2 : c + 1;
+}
+
+function wsChanged() {
+  const dateIso = document.getElementById('ws-date').value, shiftSel = document.getElementById('ws-shift').value;
+  const same = dateIso === WS.orig.date && shiftSel.toLowerCase() === WS.orig.shift;
+  let rows, note;
+  if (same) { rows = WS.rows.map(r => r.slice()); note = 'ডাটা: Google Sheet-এর Worksheet থেকে'; }
+  else {
+    const res = wsBuildFromRecords(WS.rows, dateIso, shiftSel);
+    rows = res.rows;
+    note = res.n ? `ডাটা: Dashboard রেকর্ড থেকে (${res.n} টি এন্ট্রি)` : 'এই তারিখ ও শিফটে কোনো রেকর্ড পাওয়া যায়নি';
+  }
+  document.getElementById('ws-note').textContent = note;
+  // the row layout may change (extra rows), so locate the editable cells again on this copy
+  const L = {};
+  const d = wsFind(rows, 'Date:'); if (d) L.date = { r: d.r, c: wsNextNonEmpty(rows, d.r, d.c) };
+  const sh = wsFind(rows, 'Shift:'); if (sh) L.shift = { r: sh.r, c: wsNextNonEmpty(rows, sh.r, sh.c) };
+  const sL = wsFind(rows, 'S:'); if (sL) L.s = { r: sL.r, c: sL.c + 1 };
+  const oL = wsFind(rows, 'O:'); if (oL) { L.o = { r: oL.r, c: oL.c + 1 }; L.total = { r: oL.r + 1, c: oL.c + 1 }; }
+  const set = (p, v) => { if (p && rows[p.r] && p.c < rows[p.r].length) rows[p.r][p.c] = v; };
+  if (dateIso) set(L.date, wsFmtDate(dateIso));
+  set(L.shift, shiftSel);
+  const sv = wsNum(document.getElementById('ws-s').value), ov = wsNum(document.getElementById('ws-o').value);
+  set(L.s, wsFmtHr(sv)); set(L.o, wsFmtHr(ov)); set(L.total, wsFmtHr(sv + ov));
+  const editKeys = new Set(['date','shift','s','o','total'].filter(k => L[k]).map(k => L[k].r + ':' + L[k].c));
+  wsRender(rows, editKeys);
+}
+
+function wsRender(rows, editKeys) {
+  const isNum = v => /^-?[\d,]+(\.\d+)?$/.test(v.trim());
+  const headRows = new Set(); rows.forEach((r, i) => { if (r[0].trim() === 'Work Order' || (i > 0 && rows[i-1][0].trim() === 'Work Order')) headRows.add(i); });
+  let html = '<tbody>';
+  rows.forEach((row, r) => {
+    html += '<tr>';
+    const spanRow = r === 0 || r >= 35;
+    for (let c = 0; c < row.length; c++) {
+      const v = row[c];
+      let span = 1;
+      if (spanRow && v.trim() !== '') { while (c + span < row.length && row[c + span].trim() === '') span++; }
+      const cls = [];
+      if (r === 0) cls.push('ws-title');
+      if (headRows.has(r)) cls.push('ws-head');
+      if (editKeys.has(r + ':' + c)) cls.push('ws-edit');
+      if (spanRow && r > 0) cls.push('ws-wrap');
+      if (!cls.includes('ws-head') && isNum(v) && !editKeys.has(r + ':' + c)) cls.push('ws-num');
+      html += `<td${span > 1 ? ` colspan="${span}"` : ''}${cls.length ? ` class="${cls.join(' ')}"` : ''}>${wsEsc(v)}</td>`;
+      c += span - 1;
+    }
+    html += '</tr>';
+  });
+  document.getElementById('ws-table').innerHTML = html + '</tbody>';
+  wsFit();
+}
+// shrink the worksheet so the whole width fits the window (no left/right scrolling)
+function wsFit() {
+  const cap = document.getElementById('ws-capture'), body = document.getElementById('ws-body'), tbl = document.getElementById('ws-table');
+  if (!cap || !body || !tbl.rows.length) return;
+  cap.style.zoom = 1;
+  const need = tbl.scrollWidth, have = body.clientWidth - 4;
+  cap.style.zoom = need > have && have > 0 ? Math.max(0.25, have / need) : 1;
+}
+window.addEventListener('resize', () => { if (document.getElementById('ws-overlay').classList.contains('open')) wsFit(); });
+
+function closeWorksheet() {
+  document.getElementById('ws-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWorksheet(); });
+
+function wsLoadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
+}
+async function downloadWorksheetPDF() {
+  const btn = document.getElementById('ws-pdf-btn'), old = btn.textContent;
+  btn.textContent = 'Creating…'; btn.disabled = true;
+  try {
+    if (!window.html2canvas) await wsLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if (!window.jspdf) await wsLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    // A4 landscape, 0.04 inch margin on every side
+    const M = 0.04, PW = 11.69 - 2 * M, PH = 8.27 - 2 * M;
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:fixed;left:-100000px;top:0;background:#fff;width:max-content;';
+    const tbl = document.getElementById('ws-table').cloneNode(true);
+    tbl.style.cssText = 'border-collapse:collapse;zoom:1;';
+    holder.appendChild(tbl); document.body.appendChild(holder);
+    const W = Math.max(1500, Math.ceil(tbl.getBoundingClientRect().width) + 4), targetH = Math.round(W * PH / PW);
+    holder.style.width = W + 'px'; tbl.style.width = '100%';
+    if (tbl.offsetHeight < targetH) tbl.style.height = targetH + 'px';   // stretch rows so the sheet fills the page
+    const canvas = await html2canvas(holder, { scale: 2, backgroundColor: '#fff', width: W, windowWidth: W });
+    document.body.removeChild(holder);
+    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'a4' });
+    const k = Math.min(PW / canvas.width, PH / canvas.height), w = canvas.width * k, h = canvas.height * k;
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', M + (PW - w) / 2, M + (PH - h) / 2, w, h);
+    const dt = (wsFmtDate(document.getElementById('ws-date').value) || 'worksheet').replace(/\s+/g, '-');
+    pdf.save(`${WS.mid}_Worksheet_${dt}_${document.getElementById('ws-shift').value}.pdf`);
+  } catch (err) {
+    alert('PDF তৈরি করা যায়নি: ' + err.message);
+  } finally { btn.textContent = old; btn.disabled = false; }
+}
+
 function closeSheetModal() {
   document.getElementById('sheet-modal-overlay').classList.remove('open');
   document.body.style.overflow = '';
@@ -1519,7 +1871,7 @@ const TARGETS = {
   PM00134: { rate: 600, unit: 'sheets' },
   PM00098: { rate: 4687, unit: 'pcs' }
 };
-const PER = [['hour','This Hour'],['day','This Day'],['week','This Week'],['month','This Month'],['quarter','This Quarter'],['year','This Year']];
+const PER = [['hour','This Hour'],['day','This Day'],['yesterday','Yesterday'],['week','This Week'],['month','This Month'],['quarter','This Quarter'],['year','This Year']];
 let _dp = 'day', _ch = [], _off = 0, _shift = 'all', _hm = 'PM00201', _mf = null;   // _mf = machine shown in the single-machine dashboard
 const activeMids = () => _mf ? [_mf] : MACHINES;
 const SEG = {};
@@ -1531,14 +1883,77 @@ const shiftName = s => { s = String(s || '').trim(); return /^(a|day)$/i.test(s)
 // output measure per machine: die cutting counts sheets, the others count pcs
 const outOf = (mid, r) => kindOf(mid) === 'diecut' ? (parseFloat(String(r[C.counterM]).replace(/,/g, '')) || 0) : pcsOf(mid, r);
 
+// scheduled production time (8 AM to 6 AM of every production day) inside [A, B)
+function schedMs(A, B) {
+  const DAY = 864e5, off = S_OFF();
+  let total = 0;
+  for (let d = Math.floor((A - off) / DAY) * DAY + off; d < B; d += DAY) {
+    const o = Math.min(B, d + SCHED * 36e5) - Math.max(A, d);
+    if (o > 0) total += o;
+  }
+  return total;
+}
+const S_OFF = () => bdMake(1970, 0, 1, DAY_START);
+// Duty hours (Bangladesh time). Normal: Day 8 AM-5 PM, Night 5 PM-2 AM = 8 working hours each (1 h break).
+// Overtime: Day 8 AM-7 PM, Night 7 PM-6 AM = 10 working hours each.
+function dutyWindow(ds, sh, ot) {
+  const H = 36e5;
+  return sh === 'Day' ? { ws: ds, we: ds + (ot ? 11 : 9) * H, H: ot ? 10 : 8 }
+                      : { ws: ds + (ot ? 11 : 9) * H, we: ds + (ot ? 22 : 18) * H, H: ot ? 10 : 8 };
+}
+const PLAN = {};   // PLAN[mid] = [{ ds, sh, ot, ws, we, H }] one entry per shift that has records
+// target / duty hours of a time range: hourly target x working hours, spread evenly over each shift window
+function planStats(mid, a, b, shf = 'all') {
+  const rate = TARGETS[mid].rate; let target = 0, hours = 0, ot = 0;
+  for (const p of PLAN[mid] || []) {
+    if (shf !== 'all' && p.sh !== shf) continue;
+    const o = Math.min(p.we, b) - Math.max(p.ws, a);
+    if (o <= 0) continue;
+    const f = o / (p.we - p.ws);
+    target += rate * p.H * f; hours += p.H * f; if (p.ot) ot += f;
+  }
+  return { target, hours, ot };
+}
+const dutyTxt = ps => ps.hours > 0 ? `${+ps.hours.toFixed(1)} duty hrs${ps.ot > 0.05 ? ' incl. OT' : ''}` : 'no duty recorded';
+
 // Each record = one run interval ending at its timestamp. Output is spread evenly over that interval,
 // so hourly / daily buckets get their fair share.
 function buildSegments() {
-  MACHINES.forEach(mid => {
+  const DAY = 864e5, H = 36e5, off = S_OFF(), dayOf = t => Math.floor((t - off) / DAY) * DAY + off;
+  MACHINES.forEach(mid => { SEG[mid] = []; PLAN[mid] = []; });
+  const ev = {};   // latest record end per machine / production day / shift: evidence of overtime
+  // machines with real job timestamps: output is spread over the run interval that ends at the record time
+  MACHINES.filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => {
     SEG[mid] = (allRows[mid] || []).map(r => {
       const e = new Date(r[C.timestamp]).getTime(), run = hmsToSec(String(r[C.runDuration] || '')) * 1000;
       return { s: e - Math.max(run, 1000), e, run, out: outOf(mid, r), sh: shiftName(r[C.shift]) };
     }).filter(g => !isNaN(g.e));
+    SEG[mid].forEach(g => {
+      if (g.sh !== 'Day' && g.sh !== 'Night') return;
+      const k = `${mid}|${dayOf(g.e - 1)}|${g.sh}`;
+      ev[k] = Math.max(ev[k] || 0, g.e);
+    });
+  });
+  // overtime when the Day shift still logs after 5:30 PM or the Night shift still logs after 2:30 AM
+  const peerOT = {};
+  Object.entries(ev).forEach(([k, maxEnd]) => {
+    const [mid, ds0, sh] = k.split('|'), ds = +ds0;
+    const ot = sh === 'Day' ? maxEnd > ds + 9.5 * H : maxEnd > ds + 18.5 * H;
+    PLAN[mid].push({ ds, sh, ot, ...dutyWindow(ds, sh, ot) });
+    if (ot) peerOT[`${ds}|${sh}`] = true;
+  });
+  // shift-report machines (Cut & Fold): one row per shift, spread over that shift's duty window;
+  // overtime is taken from the other machines of the same day and shift
+  MACHINES.filter(mid => kindOf(mid) === 'cutfold').forEach(mid => {
+    const seen = {};
+    SEG[mid] = (allRows[mid] || []).map(r => {
+      const t = new Date(r[C.timestamp]).getTime(), run = hmsToSec(String(r[C.runDuration] || '')) * 1000, sh = shiftName(r[C.shift]);
+      if (isNaN(t)) return null;
+      if (sh !== 'Day' && sh !== 'Night') return { s: t - Math.max(run, 1000), e: t, run, out: outOf(mid, r), sh };
+      const ds = dayOf(sh === 'Night' ? t - 12 * H : t - 1000), ot = !!peerOT[`${ds}|${sh}`], w = dutyWindow(ds, sh, ot), k = `${ds}|${sh}`;
+      if (!seen[k]) { seen[k] = 1; PLAN[mid].push({ ds, sh, ot, ...w }); }
+      return { s: w.ws, e: Math.max(Math.min(w.we, t), w.ws + 1000), run, out: outOf(mid, r), sh };
+    }).filter(Boolean);
   });
 }
 function agg(mid, a, b, byShift, shf = _shift) {
@@ -1554,13 +1969,17 @@ function agg(mid, a, b, byShift, shf = _shift) {
 }
 
 const BD = 6 * 36e5;      // Bangladesh time = UTC+6 (no daylight saving)
-const DAY_START = 6;       // production day runs 6:00 AM to 6:00 AM
+const DAY_START = 8;       // production day starts 8:00 AM ...
+const DAY_END = 6;         // ... and ends 6:00 AM the next day
+const SHIFT_SWITCH = 20;   // Day shift 8 AM - 8 PM, Night shift 8 PM - 6 AM
+const SCHED = 22;          // scheduled hours in one production day (8 AM to 6 AM)
 const bdMake = (y, mo, d, h = 0, mi = 0) => Date.UTC(y, mo, d, h, mi) - BD;
 const bdFmt = (t, o) => new Date(t).toLocaleDateString('en-GB', { ...o, timeZone: 'Asia/Dhaka' });
 const bdH = t => new Date(t + BD).getUTCHours();
 const hLab = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 
 function periodInfo(p, sh = 0) {
+  if (p === 'yesterday') { const r = periodInfo('day', sh + 1); r.sub = 'Yesterday · ' + r.sub; return r; }
   const nowT = Date.now(), S = DAY_START, DAY = 864e5, bk = [];
   const base = new Date(nowT + BD - S * 36e5);   // shifted so a production day behaves like a calendar day
   let y = base.getUTCFullYear(), mo = base.getUTCMonth(), d = base.getUTCDate();
@@ -1576,17 +1995,17 @@ function periodInfo(p, sh = 0) {
   } else if (p === 'day') {
     a = bdMake(y, mo, d, S); b = a + DAY;
     label = bdFmt(a, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    sub = `Production day: ${hLab(S)} to ${hLab(S)} next day · Day + Night shift`; kind = 'Hourly';
+    sub = `Production day: ${hLab(S)} to ${hLab(DAY_END)} next day · Day 8 AM–5 PM (7 PM with OT) · Night 5 PM–2 AM (7 PM–6 AM with OT)`; kind = 'Hourly';
     for (let i = 0; i < 24; i++) add(a + i * 36e5, a + (i + 1) * 36e5, hLab(bdH(a + i * 36e5)));
   } else if (p === 'week') {
     const off = (base.getUTCDay() + 1) % 7;   // week runs Saturday to Friday
     a = bdMake(y, mo, d - off, S); b = a + 7 * DAY;
     label = `${bdFmt(a, { day: 'numeric', month: 'short' })} – ${bdFmt(b - DAY, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-    sub = `Saturday to Friday · each day ${hLab(S)} to ${hLab(S)}`; kind = 'Daily';
+    sub = `Saturday to Friday · each production day ${hLab(S)} to ${hLab(DAY_END)}`; kind = 'Daily';
     for (let i = 0; i < 7; i++) add(a + i * DAY, a + (i + 1) * DAY, bdFmt(a + i * DAY, { weekday: 'short', day: 'numeric' }));
   } else if (p === 'month') {
     a = bdMake(y, mo, 1, S); b = bdMake(y, mo + 1, 1, S);
-    label = bdFmt(a, { month: 'long', year: 'numeric' }); sub = `Day by day · each day ${hLab(S)} to ${hLab(S)}`; kind = 'Daily';
+    label = bdFmt(a, { month: 'long', year: 'numeric' }); sub = `Day by day · each production day ${hLab(S)} to ${hLab(DAY_END)}`; kind = 'Daily';
     for (let i = 1; i <= new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); i++) add(bdMake(y, mo, i, S), bdMake(y, mo, i + 1, S), String(i));
   } else if (p === 'quarter') {
     const q = Math.floor(mo / 3); a = bdMake(y, q * 3, 1, S); b = bdMake(y, q * 3 + 3, 1, S);
@@ -1599,8 +2018,17 @@ function periodInfo(p, sh = 0) {
   return { a, b, bk: bk.filter(x => x.s <= nowT), label, sub, kind, now: nowT };
 }
 
-// Optional: give loss codes real names, e.g. { L1: 'Job change', L2: 'Plate change' }
-const LOSS_NAMES = {};
+// Loss code names per machine (PM00201 names come from its sheet; add PM00134 names here when available)
+const LOSS_NAMES = {
+  PM00201: {
+    L1: 'Job & Size Setup', L2: 'Plate / Cylinder Change', L3: 'Ribbon / Foil Change', L4: 'Fabric Roll Change',
+    L5: 'Ink Replenish & Adjust', L6: 'Proofing & Color Match', L7: 'Quality Check & Inspection', L8: 'Print Registration Tuning',
+    L9: 'Tape Tension Correction', L10: 'Static & Heating Tune', L11: 'Tape Jam / Misalign Clearing', L12: 'Doctor Blade Cleaning',
+    L13: 'Ultrasonic Cutter Clean', L14: 'Curing & Drying Wait', L15: 'Daily Maintenance', L16: 'Operator Break / Shift Handover',
+    L17: 'Material Waiting Stoppage', L18: 'General Operating Loss', D1: 'Mechanical Stoppage', D2: 'Electrical & Sensor Fault', D3: 'Unplanned Maintenance'
+  },
+  PM00134: {}
+};
 
 // loss time per code for rows recorded inside the period
 function lossStats(mid, P) {
@@ -1616,9 +2044,9 @@ function lossStats(mid, P) {
 function prevPeriod(p, P) {
   const S = DAY_START, DAY = 864e5, el = Math.max(0, Math.min(P.now, P.b) - P.a);
   const x = new Date(P.a + BD - S * 36e5), y = x.getUTCFullYear(), mo = x.getUTCMonth();
-  const a = p === 'hour' ? P.a - 36e5 : p === 'day' ? P.a - DAY : p === 'week' ? P.a - 7 * DAY
+  const a = p === 'hour' ? P.a - 36e5 : p === 'day' || p === 'yesterday' ? P.a - DAY : p === 'week' ? P.a - 7 * DAY
     : p === 'month' ? bdMake(y, mo - 1, 1, S) : p === 'quarter' ? bdMake(y, Math.floor(mo / 3) * 3 - 3, 1, S) : bdMake(y - 1, 0, 1, S);
-  return { a, b: Math.min(a + el, P.a), name: { hour: 'previous hour', day: 'yesterday', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[p] };
+  return { a, b: Math.min(a + el, P.a), name: { hour: 'previous hour', day: 'yesterday', yesterday: 'the day before', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[p] };
 }
 
 
@@ -1705,7 +2133,7 @@ function cardClick(e, mid) {
 function kpiOne(m) {
   const card = (cls, v, l) => `<div class="kpi-card ${cls}"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`;
   const pc = m.perf == null ? 'blue' : m.perf >= 100 ? 'green' : m.perf >= 85 ? 'orange' : 'red';
-  return `<div class="kpi-row">${card('blue', fN(m.g.out), 'Output (' + m.T.unit + ')')}${card('purple', fN(m.target), 'Target @ run time')}${card(pc, m.perf == null ? '–' : m.perf.toFixed(0) + '%', 'Performance')}${card('yellow', fDur(m.g.run), 'Run Time')}${card('blue', m.avail.toFixed(0) + '%', 'Availability')}${card('purple', fN(m.rate), m.T.unit + ' / run-hr')}</div>`;
+  return `<div class="kpi-row">${card('blue', fN(m.g.out), 'Output (' + m.T.unit + ')')}${card('purple', fN(m.target), 'Shift target')}${card(pc, m.perf == null ? '–' : m.perf.toFixed(0) + '%', 'Performance')}${card('yellow', fDur(m.g.run), 'Run Time')}${card('blue', m.avail.toFixed(0) + '%', 'Availability')}${card('purple', fN(m.rate), m.T.unit + ' / run-hr')}</div>`;
 }
 function liveCard(mid) {
   const row = allData[mid], kind = kindOf(mid), st = getStatus(row);
@@ -1738,22 +2166,22 @@ function exportDashExcel() {
   };
   add('Summary', [
     [`Dashboard - ${tab}`, P.label], ['Exported (Bangladesh time)', new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })], [],
-    ['Machine', 'Unit', 'Target / hr', 'Output', 'Target for run time', 'Performance %', 'Run time (h)', 'Availability %', 'Output per run-hr'],
-    ...M.map(m => [nameOf(m.mid), m.T.unit, m.T.rate, Math.round(m.g.out), Math.round(m.target), m.perf == null ? '' : r1(m.perf), hr(m.g.run), r1(m.avail), Math.round(m.rate)])
-  ], [30, 8, 12, 12, 20, 14, 12, 14, 16]);
-  const sh = [['Machine', 'Shift', 'Unit', 'Output', 'Run time (h)', 'Output per run-hr', 'Target for run time', 'Performance %']];
+    ['Machine', 'Unit', 'Target / hr', 'Output', 'Shift target (duty hours)', 'Duty hours', 'Performance %', 'Run time (h)', 'Availability %', 'Output per run-hr'],
+    ...M.map(m => [nameOf(m.mid), m.T.unit, m.T.rate, Math.round(m.g.out), Math.round(m.target), r1(m.ps.hours), m.perf == null ? '' : r1(m.perf), hr(m.g.run), r1(m.avail), Math.round(m.rate)])
+  ], [30, 8, 12, 12, 24, 12, 14, 12, 14, 16]);
+  const sh = [['Machine', 'Shift', 'Unit', 'Output', 'Run time (h)', 'Output per run-hr', 'Shift target (duty hours)', 'Duty hours', 'Performance %']];
   M.forEach(m => Object.entries(m.g.sh).sort().forEach(([s, z]) => {
-    const t = m.T.rate * z.run / 3600;
-    sh.push([nameOf(m.mid), s, m.T.unit, Math.round(z.out), hr(z.run), z.run > 0 ? Math.round(z.out / (z.run / 3600)) : '', Math.round(t), t > 0 ? r1(z.out / t * 100) : '']);
+    const pst = planStats(m.mid, P.a, P.b, s), t = pst.target;
+    sh.push([nameOf(m.mid), s, m.T.unit, Math.round(z.out), hr(z.run), z.run > 0 ? Math.round(z.out / (z.run / 3600)) : '', Math.round(t), r1(pst.hours), t > 0 ? r1(z.out / t * 100) : '']);
   }));
-  add('Shift Production', sh, [30, 10, 8, 12, 14, 18, 20, 14]);
-  const tr = [['Period', 'From', ...M.flatMap(m => [`${m.mid} Output (${m.T.unit})`, `${m.mid} Target @ run time`, `${m.mid} Performance %`])]];
+  add('Shift Production', sh, [30, 10, 8, 12, 14, 18, 24, 12, 14]);
+  const tr = [['Period', 'From', ...M.flatMap(m => [`${m.mid} Output (${m.T.unit})`, `${m.mid} Target (duty hours)`, `${m.mid} Performance %`])]];
   P.bk.forEach((k, i) => tr.push([k.l, new Date(k.s).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }), ...M.flatMap(m => {
     const x = m.series[i]; return [Math.round(x.out), Math.round(x.tgt), x.tgt > 0 ? r1(x.out / x.tgt * 100) : ''];
   })]));
   add('Trend', tr, [12, 20, ...M.flatMap(() => [20, 22, 20])]);
   const ls = [['Machine', 'Loss code', 'Reason', 'Loss time (h)', 'Share of machine loss %']];
-  activeMids().filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => { const L = lossStats(mid, P); L.list.forEach(([c, v]) => ls.push([nameOf(mid), c, LOSS_NAMES[c] || '', hr(v), r1(v / L.tot * 100)])); });
+  activeMids().filter(mid => kindOf(mid) !== 'cutfold').forEach(mid => { const L = lossStats(mid, P); L.list.forEach(([c, v]) => ls.push([nameOf(mid), c, (LOSS_NAMES[mid] || {})[c] || '', hr(v), r1(v / L.tot * 100)])); });
   add('Loss', ls, [30, 10, 24, 14, 22]);
   add('Operators', [['Operator', 'Machine', 'Records', 'Run time (h)', 'Output', 'Per run-hr', 'Performance %'], ...opStats(P).map(g => [g.name, g.mid, g.n, hr(g.run), Math.round(g.out), Math.round(g.rate), r1(g.perf)])], [18, 12, 10, 14, 12, 12, 16]);
   add('Jobs', [['Machine', 'Job', 'Output (pcs)', 'Target (pcs)', 'Done %', 'Run Duration', 'Status', 'Last update'], ...jobStats(P).map(j => [j.mid, j.job, Math.round(j.out), Math.round(j.tgt), j.tgt > 0 ? r1(j.out / j.tgt * 100) : '', formatDuration(j.run), j.status || '', formatDate(j.ts) + ' ' + formatTime(j.ts)])], [12, 18, 14, 14, 10, 14, 18, 24]);
@@ -1790,15 +2218,17 @@ function renderDash() {
   if (tt) tt.textContent = _mf ? nameOf(_mf) : 'DASHBOARD';
   if (st2) st2.textContent = _mf ? `Machine dashboard · Target ${fN(TARGETS[_mf].rate)} ${TARGETS[_mf].unit} per hour` : 'Production vs Target · Hour to Year';
   const P = periodInfo(_dp, _off);
-  const elapsedH = Math.max((Math.min(P.now, P.b) - P.a) / 36e5, 1 / 60);
   const PV = prevPeriod(_dp, P);
   const M = activeMids().map(mid => {
-    const T = TARGETS[mid], g = agg(mid, P.a, P.b, true), target = T.rate * g.run / 3600;
-    return { mid, T, g, target, prev: agg(mid, PV.a, PV.b).out, perf: target > 0 ? g.out / target * 100 : null,
-      rate: g.run > 0 ? g.out / (g.run / 3600) : 0, avail: Math.min(100, g.run / 3600 / elapsedH * 100),
-      series: P.bk.map(k => { const x = agg(mid, k.s, k.e); return { out: x.out, run: x.run, tgt: T.rate * x.run / 3600 }; }) };
+    const T = TARGETS[mid], g = agg(mid, P.a, P.b, true), ps = planStats(mid, P.a, P.b, _shift), target = ps.target;
+    return { mid, T, g, ps, target, prev: agg(mid, PV.a, PV.b).out, perf: target > 0 ? g.out / target * 100 : null,
+      rate: g.run > 0 ? g.out / (g.run / 3600) : 0, avail: ps.hours > 0 ? Math.min(100, g.run / 3600 / ps.hours * 100) : 0,
+      series: P.bk.map(k => { const x = agg(mid, k.s, k.e); return { out: x.out, run: x.run, tgt: planStats(mid, k.s, k.e, _shift).target }; }) };
   });
   _dd = { P, M };
+  if ((_dp === 'day' || _dp === 'yesterday') && P.bk.length > SCHED && M.every(m => m.series.slice(SCHED).every(x => x.out === 0))) {
+    P.bk = P.bk.slice(0, SCHED); M.forEach(m => { m.series = m.series.slice(0, SCHED); });
+  }
   const withData = M.filter(m => m.perf != null);
   const avgPerf = withData.length ? withData.reduce((s, m) => s + m.perf, 0) / withData.length : null;
   const best = withData.slice().sort((x, y) => y.perf - x.perf)[0];
@@ -1816,13 +2246,13 @@ function renderDash() {
   </div>`;
 
   h += `<div><div class="sum-section-title">${_mf ? '🎯 Production vs Target' : '🏭 Machine-wise Production vs Target'}</div><div class="dm-grid">` + M.map(m => {
-    const v = m.perf == null ? 'No production in this period' : m.perf >= 100 ? `▲ ${(m.perf - 100).toFixed(0)}% above target speed` : `▼ ${(100 - m.perf).toFixed(0)}% below target speed`;
+    const v = m.perf == null ? (m.g.out > 0 ? 'Output recorded outside duty hours' : 'No production in this period') : m.perf >= 100 ? `▲ ${(m.perf - 100).toFixed(0)}% above target` : `▼ ${(100 - m.perf).toFixed(0)}% below target`;
     const dl = m.prev > 0 ? (m.g.out - m.prev) / m.prev * 100 : null;
     const cmp = dl == null ? `No data in ${PV.name}` : `${dl >= 0 ? '▲' : '▼'} ${Math.abs(dl).toFixed(0)}% vs ${PV.name}${P.now < P.b ? ' (same time)' : ''} · ${fN(m.prev)}`;
     return `<div class="dm-card" style="--tone:${tone(m.perf)}">
       <div class="dm-top"><b>${nameOf(m.mid)}</b><span class="dm-tg">Target ${fN(m.T.rate)} ${m.T.unit}/hr</span></div>
       <div class="dm-out"><span>${fN(m.g.out)} <small>${m.T.unit}</small></span><em>${m.perf == null ? '–' : m.perf.toFixed(0) + '%'}</em></div>
-      <div class="dm-sub">Target for run time: ${fN(m.target)} ${m.T.unit}</div>
+      <div class="dm-sub">Shift target (${dutyTxt(m.ps)}): ${fN(m.target)} ${m.T.unit}</div>
       <div class="dm-bar"><i style="width:${Math.min(m.perf || 0, 100)}%"></i></div>
       <div class="dm-verdict">${v}</div>
       <div class="dm-cmp" style="color:${dl == null ? 'var(--text-dim)' : dl >= 0 ? 'var(--green)' : 'var(--red)'}">${cmp}</div>
@@ -1835,15 +2265,14 @@ function renderDash() {
     h += `<div class="no-data"><div class="no-data-icon">📭</div>No production recorded in this period.<br><span style="font-size:12px">Last record: ${activeMids().map(mid => { const r = allData[mid]; return `${mid} – ${r ? formatDate(r[C.timestamp]) + ' ' + formatTime(r[C.timestamp]) : 'no data'}`; }).join(' · ')}</span></div>`;
   } else {
     if (_dp === 'day' && _off === 0) {
-      const eh = Math.max((P.now - P.a) / 36e5, 0.01);
-      h += `<div><div class="sum-section-title">⏱ Pace Meter · ${fDur(eh * 3600)} into the production day</div><div class="dm-grid">` + M.map(m => {
-        const ex = m.T.rate * eh, pc = ex > 0 ? m.g.out / ex * 100 : 0;
+      h += `<div><div class="sum-section-title">⏱ Pace Meter · expected output by now (duty hours)</div><div class="dm-grid">` + M.map(m => {
+        const ex = planStats(m.mid, P.a, P.now, _shift).target, pc = ex > 0 ? m.g.out / ex * 100 : null;
         return `<div class="dm-card" style="--tone:${tone(pc)}"><div class="dm-top"><b>${nameOf(m.mid)}</b></div>
-          <div class="dm-sub">Expected by now if running every hour: <b style="color:var(--text)">${fN(ex)}</b> ${m.T.unit}</div>
-          <div class="dm-out"><span>${fN(m.g.out)} <small>${m.T.unit} so far</small></span><em>${pc.toFixed(0)}%</em></div>
-          <div class="dm-bar"><i style="width:${Math.min(pc, 100)}%"></i></div>
-          <div class="dm-verdict">${m.g.out >= ex ? '✔ Ahead of full-time pace' : 'Gap: ' + fN(ex - m.g.out) + ' ' + m.T.unit}</div>
-          <div class="dm-sub">If this pace continues: about ${fN(m.g.out / eh * 24)} ${m.T.unit} by ${hLab(DAY_START)}</div></div>`;
+          <div class="dm-sub">Expected by now: <b style="color:var(--text)">${fN(ex)}</b> ${m.T.unit}</div>
+          <div class="dm-out"><span>${fN(m.g.out)} <small>${m.T.unit} so far</small></span><em>${pc == null ? '–' : pc.toFixed(0) + '%'}</em></div>
+          <div class="dm-bar"><i style="width:${Math.min(pc || 0, 100)}%"></i></div>
+          <div class="dm-verdict">${pc == null ? 'Not on duty yet' : m.g.out >= ex ? '✔ Ahead of pace' : 'Gap: ' + fN(ex - m.g.out) + ' ' + m.T.unit}</div>
+          <div class="dm-sub">Full target of the shifts so far: ${fN(m.target)} ${m.T.unit}</div></div>`;
       }).join('') + `</div></div>`;
     }
     h += `<div><div class="sum-section-title">📈 ${P.kind} Production vs Target</div><div class="dm-grid">` +
@@ -1859,10 +2288,10 @@ function renderDash() {
     }
     const rows = [];
     M.forEach(m => Object.entries(m.g.sh).sort().forEach(([s, z]) => {
-      const t = m.T.rate * z.run / 3600, pf = t > 0 ? z.out / t * 100 : null;
-      rows.push(`<tr><td class="mid-cell">${nameOf(m.mid)}</td><td>${s}</td><td style="color:var(--accent);font-weight:700">${fN(z.out)} ${m.T.unit}</td><td style="color:var(--text-dim)">${fDur(z.run)}</td><td>${z.run > 0 ? fN(z.out / (z.run / 3600)) : '–'}</td><td style="color:${tone(pf)};font-weight:600">${pf == null ? '–' : pf.toFixed(0) + '%'} <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${Math.min(pf || 0, 100)}%;background:${tone(pf)}"></div></div></td></tr>`);
+      const pst = planStats(m.mid, P.a, P.b, s), t = pst.target, pf = t > 0 ? z.out / t * 100 : null;
+      rows.push(`<tr><td class="mid-cell">${nameOf(m.mid)}</td><td>${s}</td><td style="color:var(--accent);font-weight:700">${fN(z.out)} ${m.T.unit}</td><td>${fN(t)} ${m.T.unit}</td><td style="color:var(--text-dim)">${+pst.hours.toFixed(1)}h${pst.ot > 0.05 ? ' · OT' : ''}</td><td style="color:var(--text-dim)">${fDur(z.run)}</td><td>${z.run > 0 ? fN(z.out / (z.run / 3600)) : '–'}</td><td style="color:${tone(pf)};font-weight:600">${pf == null ? '–' : pf.toFixed(0) + '%'} <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${Math.min(pf || 0, 100)}%;background:${tone(pf)}"></div></div></td></tr>`);
     }));
-    h += `<div><div class="sum-section-title">🕐 Shift Production</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Machine</th><th>Shift</th><th>Output</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
+    h += `<div><div class="sum-section-title">🕐 Shift Production</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>Machine</th><th>Shift</th><th>Output</th><th>Target</th><th>Duty</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div>`;
     const ops = opStats(P).slice(0, 10);
     if (ops.length) {
       h += `<div><div class="sum-section-title">👷 Operator Ranking (vs target speed)</div><div class="sum-table-wrap dm-tw"><table class="sum-table"><thead><tr><th>#</th><th>Operator</th><th>Machine</th><th>Records</th><th>Run time</th><th>Per run-hr</th><th>vs Target</th></tr></thead><tbody>` +
@@ -1878,7 +2307,7 @@ function renderDash() {
       const top = L.list.slice(0, 5), mx = top.length ? top[0][1] : 1;
       return `<div class="dm-cbox"><h4>${nameOf(mid)}</h4>` + (top.length
         ? `<div class="dm-sub" style="margin-bottom:6px">Total loss <b style="color:var(--text)">${fDur(L.tot)}</b> · ${pl.toFixed(0)}% of logged time</div>` +
-          top.map(([c, v]) => `<div class="ls-row"><span class="ls-c">${c}${LOSS_NAMES[c] ? ' · ' + LOSS_NAMES[c] : ''}</span><div class="ls-b"><i style="width:${v / mx * 100}%"></i></div><span class="ls-v">${fDur(v)} · ${(v / L.tot * 100).toFixed(0)}%</span></div>`).join('')
+          top.map(([c, v]) => `<div class="ls-row"><span class="ls-c">${c}${(LOSS_NAMES[mid] || {})[c] ? ' · ' + LOSS_NAMES[mid][c] : ''}</span><div class="ls-b"><i style="width:${v / mx * 100}%"></i></div><span class="ls-v">${fDur(v)} · ${(v / L.tot * 100).toFixed(0)}%</span></div>`).join('')
         : `<div class="dm-sub">No loss recorded in this period</div>`) + `</div>`;
     }).join('') + `</div></div>`;
     const rec = [];
@@ -1888,7 +2317,7 @@ function renderDash() {
       rec.slice(0, 10).map(({ mid, r }) => `<tr><td style="color:var(--text-dim)">${formatDate(r[C.timestamp]).replace(/ \d{4}$/, '')} ${formatTime(r[C.timestamp])}</td><td class="mid-cell">${mid}</td><td>${shiftName(r[C.shift])}</td><td>${r[C.job] || '–'}</td><td style="color:var(--accent);font-weight:700">${fN(outOf(mid, r))} ${TARGETS[mid].unit}</td><td>${formatDuration(r[C.runDuration])}</td><td>${r[C.status] || '–'}</td></tr>`).join('') +
       `</tbody></table></div></div>`;
   }
-  h += `<div class="dm-note"><b>How to read this:</b> Target = <b>${activeMids().map(mid => fN(TARGETS[mid].rate) + ' ' + TARGETS[mid].unit + ' (' + mid + ')').join(' · ')}</b> per run-hour × the time the machine actually ran. <span style="color:var(--green)">Green ≥ 100%</span> · <span style="color:#f5a524">Amber 85–99%</span> · <span style="color:var(--red)">Red &lt; 85%</span>. Availability = run time ÷ clock time of the period. A production day runs 6:00 AM to 6:00 AM (Bangladesh time).</div>`;
+  h += `<div class="dm-note"><b>How to read this:</b> Shift target = hourly target (<b>${activeMids().map(mid => fN(TARGETS[mid].rate) + ' ' + TARGETS[mid].unit + ' ' + mid).join(' · ')}</b>) × working hours of the shift. Normal duty: Day 8 AM–5 PM and Night 5 PM–2 AM, 8 working hours each (1 h break). Overtime: Day 8 AM–7 PM and Night 7 PM–6 AM, 10 working hours each. Overtime is found automatically: Day shift records after 5:30 PM or Night shift records after 2:30 AM. A shift counts only when the machine has records in it. <span style="color:var(--green)">Green ≥ 100%</span> · <span style="color:#f5a524">Amber 85–99%</span> · <span style="color:var(--red)">Red &lt; 85%</span>. Availability = run time ÷ working hours. Production day: 8:00 AM to 6:00 AM next day (Bangladesh time).</div>`;
   document.getElementById('dash-body').innerHTML = h;
 
   if (total <= 0 || typeof Chart === 'undefined') return;
@@ -1901,7 +2330,7 @@ function renderDash() {
     _ch.push(new Chart(el, { data: { labels, datasets: [
       { type: 'bar', label: 'Output', data: m.series.map(s => Math.round(s.out)), borderRadius: 3,
         backgroundColor: m.series.map(s => s.tgt > 0 ? toneC(s.out / s.tgt * 100) : cssVar('--muted')) },
-      { type: 'line', label: 'Target @ run time', data: m.series.map(s => Math.round(s.tgt)), borderColor: cssVar('--text'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, tension: .2 }
+      { type: 'line', label: 'Target (duty hours)', data: m.series.map(s => Math.round(s.tgt)), borderColor: cssVar('--text'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, tension: .2 }
     ] }, options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: dimc, boxWidth: 10, font: { size: 10 } } } }, scales: axes() } }));
   });
   const pc = [cssVar('--accent'), cssVar('--blue'), cssVar('--green')];
