@@ -1588,7 +1588,7 @@ async function openWorksheet(e, mid) {
   document.getElementById('ws-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
   try {
-    const url = `https://docs.google.com/spreadsheets/d/${cfg.worksheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(cfg.worksheetTab)}`;
+    const url = `https://docs.google.com/spreadsheets/d/${cfg.worksheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(cfg.worksheetTab)}`;
     const resp = await fetch(url, { cache: 'no-store' });
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     let rows = parseCSV(await resp.text());
@@ -1740,22 +1740,33 @@ function wsChanged() {
 
 function wsRender(rows, editKeys) {
   const isNum = v => /^-?[\d,]+(\.\d+)?$/.test(v.trim());
-  const headRows = new Set(); rows.forEach((r, i) => { if (r[0].trim() === 'Work Order' || (i > 0 && rows[i-1][0].trim() === 'Work Order')) headRows.add(i); });
+  const hr = rows.findIndex(r => r[0].trim() === 'Work Order');          // 1st header row (2nd one is hr + 1)
+  const noteIdx = rows.findIndex(r => r[0].trim().toLowerCase() === 'note:');
+  const skip = new Set();                                                 // cells covered by a merge
   let html = '<tbody>';
   rows.forEach((row, r) => {
     html += '<tr>';
-    const spanRow = r === 0 || r >= 35;
+    const isHead = hr >= 0 && (r === hr || r === hr + 1);
+    const spanRow = r === 0 || (noteIdx >= 0 && r > noteIdx);
     for (let c = 0; c < row.length; c++) {
+      if (skip.has(r + ':' + c)) continue;
       const v = row[c];
-      let span = 1;
-      if (spanRow && v.trim() !== '') { while (c + span < row.length && row[c + span].trim() === '') span++; }
+      let span = 1, rspan = 1;
+      if (r === hr && v.trim() !== '') {
+        // header row 1: a blank cell below means it spans both header rows, blanks to the right (with text below) mean it spans columns
+        if (String(rows[hr + 1][c] || '').trim() === '') rspan = 2;
+        else while (c + span < row.length && row[c + span].trim() === '' && String(rows[hr + 1][c + span] || '').trim() !== '') span++;
+        if (rspan === 2) skip.add((hr + 1) + ':' + c);
+      } else if (isHead && r === hr + 1 && v.trim() === '') {
+        // blank cell in header row 2 with nothing above it: leave it as is
+      } else if (spanRow && v.trim() !== '') { while (c + span < row.length && row[c + span].trim() === '') span++; }
       const cls = [];
       if (r === 0) cls.push('ws-title');
-      if (headRows.has(r)) cls.push('ws-head');
+      if (isHead) cls.push('ws-head');
       if (editKeys.has(r + ':' + c)) cls.push('ws-edit');
       if (spanRow && r > 0) cls.push('ws-wrap');
-      if (!cls.includes('ws-head') && isNum(v) && !editKeys.has(r + ':' + c)) cls.push('ws-num');
-      html += `<td${span > 1 ? ` colspan="${span}"` : ''}${cls.length ? ` class="${cls.join(' ')}"` : ''}>${wsEsc(v)}</td>`;
+      if (!isHead && isNum(v) && !editKeys.has(r + ':' + c)) cls.push('ws-num');
+      html += `<td${span > 1 ? ` colspan="${span}"` : ''}${rspan > 1 ? ` rowspan="${rspan}"` : ''}${cls.length ? ` class="${cls.join(' ')}"` : ''}>${wsEsc(v)}</td>`;
       c += span - 1;
     }
     html += '</tr>';
