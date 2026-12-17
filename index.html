@@ -1712,12 +1712,14 @@ function wsChanged() {
   const base = wsModelFromSheet(WS.rows);
   let rec = null; try { rec = wsBuildFromRecords(iso, shift); } catch (err) { rec = null; }
   let model, note;
-  if (same) {
+  if (rec) {
+    // always apply the production-day rule (8 AM to 6 AM next day), so a day with no entries stays empty
+    model = { title: base.title, staff: rec.staff, id: rec.id, data: rec.data };
+    note = rec.n ? `Data: from dashboard records (${rec.n} entries)` : 'No production entries on this date and shift';
+  } else if (same) {
     model = base; note = 'Data: from the Google Sheet worksheet';
-    if (rec) { if (!model.staff) model.staff = rec.staff; if (!model.id) model.id = rec.id; }
   } else {
-    model = { title: base.title, staff: rec ? rec.staff : '', id: rec ? rec.id : '', data: rec ? rec.data : [] };
-    note = rec && rec.n ? `Data: from dashboard records (${rec.n} entries)` : 'No records found for this date and shift';
+    model = { title: base.title, staff: '', id: '', data: [] }; note = 'No records found for this date and shift';
   }
   document.getElementById('ws-note').textContent = note;
   model.iso = iso; model.shift = shift;
