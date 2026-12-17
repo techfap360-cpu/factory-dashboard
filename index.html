@@ -1644,7 +1644,8 @@ function wsBuildFromRecords(iso, shift) {
   const recs = (allRows[WS.mid] || []).filter(r => {
     const sh = shiftName(r[C.shift]); if (sh.toLowerCase() !== shift.toLowerCase()) return false;
     const t = new Date(r[C.timestamp]).getTime(); if (isNaN(t)) return false;
-    const ds = dayOf(sh === 'Night' ? t - 12 * H : t - 1000);
+    // same rule as the dashboard: a record belongs to the production day (8 AM to 8 AM) in which it was logged
+    const ds = dayOf(t - 1);
     return new Date(ds).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) === iso;
   });
   const head = (LOADINFO[WS.mid] || {}).head || [];
