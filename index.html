@@ -898,7 +898,7 @@
     </div>
     <div class="ws-toolbar">
       <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsChanged()"></label>
-      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged()"><option>Day</option><option>Night</option></select></label>
+      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged()"><option>Day</option><option>Night</option><option>All</option></select></label>
       <label class="ws-field">Hour (S)<input type="number" id="ws-s" value="8" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <label class="ws-field">Hour (O)<input type="number" id="ws-o" value="0" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <span class="ws-note" id="ws-note">Change Date / Shift to load that day</span>
@@ -1654,7 +1654,8 @@ function secToHMS(t) { t = Math.round(t || 0); const p = n => String(n).padStart
 function wsBuildFromRecords(iso, shift) {
   const DAYMS = 864e5, H = 36e5, off = S_OFF(), dayOf = t => Math.floor((t - off) / DAYMS) * DAYMS + off;
   const recs = (allRows[WS.mid] || []).filter(r => {
-    const sh = shiftName(r[C.shift]); if (sh.toLowerCase() !== shift.toLowerCase()) return false;
+    const sh = shiftName(r[C.shift]); const isAll = shift.toLowerCase() === 'all';
+    if (isAll ? (sh !== 'Day' && sh !== 'Night') : sh.toLowerCase() !== shift.toLowerCase()) return false;
     const t = new Date(r[C.timestamp]).getTime(); if (isNaN(t)) return false;
     // same rule as the dashboard: a record belongs to the production day (8 AM to 8 AM) in which it was logged
     const ds = dayOf(t - 1);
@@ -1666,10 +1667,14 @@ function wsBuildFromRecords(iso, shift) {
   const f1 = n => (+n).toFixed(1), f2 = n => (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fi = n => Math.round(+n || 0).toLocaleString('en-US');
   const num = v => parseFloat(String(v).replace(/,/g, '')) || 0;
-  recs.sort((x, y) => x[C.timestamp] < y[C.timestamp] ? -1 : 1);
+  const isAllShift = shift.toLowerCase() === 'all';
+  recs.sort((x, y) => {
+    if (isAllShift) { const a = shiftName(x[C.shift]) === 'Night' ? 1 : 0, b = shiftName(y[C.shift]) === 'Night' ? 1 : 0; if (a !== b) return a - b; }   // Day first, then Night
+    return x[C.timestamp] < y[C.timestamp] ? -1 : 1;
+  });
   // one row per Work Order: all sizes of the same job are added together
   const groups = new Map();
-  recs.forEach(r => { const k = String(r[C.job] || '').trim() || ('#' + groups.size); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  recs.forEach(r => { const k = (isAllShift ? shiftName(r[C.shift]) + '|' : '') + (String(r[C.job] || '').trim() || ('#' + groups.size)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
   const data = [];
   groups.forEach(list => {
     const r0 = list[0], row = new Array(17).fill(''), len = num(r0[C.length]);
@@ -1694,6 +1699,10 @@ function wsBuildFromRecords(iso, shift) {
     data.push(row);
   });
   const last = recs.length ? recs[recs.length - 1] : null;
+  if (isAllShift) {
+    const uniq = f => [...new Set(recs.map(r => String(r[f] || '').trim()).filter(Boolean))].join(' / ');
+    return { data, n: recs.length, staff: uniq(C.operator), id: uniq(C.operatorId) };
+  }
   return { data, n: recs.length, staff: last ? (last[C.operator] || '') : '', id: last ? (last[C.operatorId] || '') : '' };
 }
 
