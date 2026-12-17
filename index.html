@@ -1685,7 +1685,8 @@ function wsBuildFromRecords(iso, shift) {
     const spd = pq > 0 ? spdW / pq : spdS / list.length;
     const om = oq * len / 1000;
     row[0] = r0[C.job] || ''; row[1] = r0[C.dieCat] || ''; row[2] = len ? String(len) : '';
-    row[3] = r0[C.procFr] || ''; row[4] = r0[C.procBk] || ''; row[5] = bi >= 0 && r0.raw ? (r0.raw[bi] || '') : '';
+    row[3] = r0[C.procFr] || ''; row[4] = r0[C.procBk] || ''; const sizes = new Set(list.map(r => String(r[C.size] == null ? '' : r[C.size]).trim()).filter(x => x !== ''));
+    row[5] = String(sizes.size || list.length);   // No of Block = number of sizes in this job
     row[6] = spd ? f1(spd) : '';
     row[7] = fi(oq); row[8] = f2(om); row[9] = fi(pq); row[10] = f2(pmv);
     row[11] = secToHMS(setSec); row[12] = secToHMS(runSec);
