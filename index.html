@@ -1585,6 +1585,21 @@ function wsNextNonEmpty(rows, r, c) {
   return c + 1;
 }
 
+// current production day (8 AM to 8 AM, Bangladesh time) and current shift
+function wsDefaultDayShift(mid) {
+  const now = Date.now(), H = 36e5;
+  const iso = new Date(now + BD - DAY_START * H).toISOString().slice(0, 10);
+  let lastT = 0, lastSh = '';
+  (allRows[mid] || []).forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime();
+    if (!isNaN(t) && t > lastT && t <= now + H) { lastT = t; lastSh = shiftName(r[C.shift]); }
+  });
+  let shift = '';
+  if (lastT && now - lastT < 3 * H && (lastSh === 'Day' || lastSh === 'Night')) shift = lastSh;   // machine is logging now
+  if (!shift) { const h = new Date(now + BD).getUTCHours(); shift = (h >= DAY_START && h < 17) ? 'Day' : 'Night'; }
+  return { iso, shift };
+}
+
 async function openWorksheet(e, mid) {
   e.preventDefault();
   const cfg = MACHINE_CFG[mid];
@@ -1618,13 +1633,10 @@ async function openWorksheet(e, mid) {
     WS.loc = loc;
     WS.orig = { date: loc.date ? wsParseDate(rows[loc.date.r][loc.date.c]) : '', shift: loc.shift ? rows[loc.shift.r][loc.shift.c].trim().toLowerCase() : '' };
 
-    // defaults: date & shift from the sheet, Hour S = 8, Hour O = 0
-    if (loc.date) document.getElementById('ws-date').value = wsParseDate(rows[loc.date.r][loc.date.c]);
-    if (loc.shift) {
-      const v = rows[loc.shift.r][loc.shift.c].trim(), sel = document.getElementById('ws-shift');
-      if (v && ![...sel.options].some(o => o.value.toLowerCase() === v.toLowerCase())) sel.add(new Option(v, v));
-      const hit = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase()); if (hit) sel.value = hit.value;
-    }
+    // defaults: current production day and current shift, Hour S = 8, Hour O = 0
+    const def = wsDefaultDayShift(mid);
+    document.getElementById('ws-date').value = def.iso;
+    document.getElementById('ws-shift').value = def.shift;
     document.getElementById('ws-s').value = 8;
     document.getElementById('ws-o').value = 0;
     document.getElementById('ws-loading').style.display = 'none';
