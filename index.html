@@ -898,8 +898,8 @@
       </div>
     </div>
     <div class="ws-toolbar">
-      <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsChanged()"></label>
-      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged()"><option>All</option><option>Day</option><option>Night</option></select></label>
+      <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsAutoHours();wsChanged()"></label>
+      <label class="ws-field">Shift<select id="ws-shift" onchange="wsAutoHours();wsChanged()"><option>All</option><option>Day</option><option>Night</option></select></label>
       <label class="ws-field">Hour (S)<input type="number" id="ws-s" value="8" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <label class="ws-field">Hour (O)<input type="number" id="ws-o" value="0" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <span class="ws-note" id="ws-note">Change Date / Shift to load that day</span>
@@ -1586,6 +1586,17 @@ function wsNextNonEmpty(rows, r, c) {
   return c + 1;
 }
 
+// Hour (S) = real working hours (8 per shift), Hour (O) = overtime hours (2 per shift that ran overtime).
+// Overtime comes from the same detection the dashboard uses (PLAN); the user can still edit both boxes by hand.
+function wsAutoHours() {
+  const iso = document.getElementById('ws-date').value, shift = document.getElementById('ws-shift').value;
+  const plan = (PLAN[WS.mid] || []).filter(p =>
+    new Date(p.ds).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) === iso && (shift === 'All' || p.sh === shift));
+  const shifts = shift === 'All' ? Math.max(plan.length, 1) : 1;
+  document.getElementById('ws-s').value = 8 * shifts;
+  document.getElementById('ws-o').value = 2 * plan.filter(p => p.ot).length;
+}
+
 // current production day (8 AM to 8 AM, Bangladesh time) and current shift
 function wsDefaultDayShift(mid) {
   const now = Date.now(), H = 36e5;
@@ -1634,12 +1645,11 @@ async function openWorksheet(e, mid) {
     WS.loc = loc;
     WS.orig = { date: loc.date ? wsParseDate(rows[loc.date.r][loc.date.c]) : '', shift: loc.shift ? rows[loc.shift.r][loc.shift.c].trim().toLowerCase() : '' };
 
-    // defaults: current production day and current shift, Hour S = 8, Hour O = 0
+    // defaults: current production day and current shift; Hour S / Hour O follow the duty plan (overtime is detected automatically)
     const def = wsDefaultDayShift(mid);
     document.getElementById('ws-date').value = def.iso;
     document.getElementById('ws-shift').value = def.shift;
-    document.getElementById('ws-s').value = 8;
-    document.getElementById('ws-o').value = 0;
+    wsAutoHours();
     document.getElementById('ws-loading').style.display = 'none';
     document.getElementById('ws-capture').style.display = 'inline-block';
     wsChanged();
