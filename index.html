@@ -892,13 +892,14 @@
         <span id="ws-title">Worksheet</span>
       </div>
       <div class="sheet-modal-actions">
+        <button class="sheet-modal-dl" id="ws-print-btn" onclick="printWorksheet()">🖨 Print</button>
         <button class="sheet-modal-dl ws-pdf" id="ws-pdf-btn" onclick="downloadWorksheetPDF()">⬇ PDF</button>
         <button class="sheet-modal-close" onclick="closeWorksheet()">✕</button>
       </div>
     </div>
     <div class="ws-toolbar">
       <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsChanged()"></label>
-      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged()"><option>Day</option><option>Night</option><option>All</option></select></label>
+      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged()"><option>All</option><option>Day</option><option>Night</option></select></label>
       <label class="ws-field">Hour (S)<input type="number" id="ws-s" value="8" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <label class="ws-field">Hour (O)<input type="number" id="ws-o" value="0" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <span class="ws-note" id="ws-note">Change Date / Shift to load that day</span>
@@ -1814,6 +1815,28 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWorkshe
 function wsLoadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
 }
+// Print: opens the browser print dialog (printer selection, copies, etc.) for the worksheet only
+function printWorksheet() {
+  const tbl = document.getElementById('ws-table');
+  if (!tbl || !tbl.rows.length) return;
+  const css = [...document.styleSheets].reduce((a, ss) => { try { return a + [...ss.cssRules].filter(r => r.cssText.startsWith('.ws-tpl')).map(r => r.cssText).join('\n'); } catch (e) { return a; } }, '');
+  const old = document.getElementById('ws-print-frame'); if (old) old.remove();
+  const fr = document.createElement('iframe');
+  fr.id = 'ws-print-frame';
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  document.body.appendChild(fr);
+  const d = fr.contentWindow.document;
+  d.open();
+  d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${wsEsc(WS.mid)} Worksheet</title><style>
+    @page { size: A4 landscape; margin: 0.04in; }
+    html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    ${css}
+    .ws-tpl { width: 100% !important; height: 7.9in; font-size: 11px; }
+  </style></head><body>${tbl.outerHTML}</body></html>`);
+  d.close();
+  setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); }, 250);
+}
+
 async function downloadWorksheetPDF() {
   const btn = document.getElementById('ws-pdf-btn'), old = btn.textContent;
   btn.textContent = 'Creating…'; btn.disabled = true;
