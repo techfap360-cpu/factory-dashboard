@@ -898,8 +898,8 @@
       </div>
     </div>
     <div class="ws-toolbar">
-      <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsAutoHours();wsChanged()"></label>
-      <label class="ws-field">Shift<select id="ws-shift" onchange="wsAutoHours();wsChanged()"><option>All</option><option>Day</option><option>Night</option></select></label>
+      <label class="ws-field">Date<input type="date" id="ws-date" oninput="wsChanged(true)"></label>
+      <label class="ws-field">Shift<select id="ws-shift" onchange="wsChanged(true)"><option>All</option><option>Day</option><option>Night</option></select></label>
       <label class="ws-field">Hour (S)<input type="number" id="ws-s" value="8" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <label class="ws-field">Hour (O)<input type="number" id="ws-o" value="0" min="0" max="24" step="0.5" oninput="wsChanged()"></label>
       <span class="ws-note" id="ws-note">Change Date / Shift to load that day</span>
@@ -1586,17 +1586,6 @@ function wsNextNonEmpty(rows, r, c) {
   return c + 1;
 }
 
-// Hour (S) = real working hours (8 per shift), Hour (O) = overtime hours (2 per shift that ran overtime).
-// Overtime comes from the same detection the dashboard uses (PLAN); the user can still edit both boxes by hand.
-function wsAutoHours() {
-  const iso = document.getElementById('ws-date').value, shift = document.getElementById('ws-shift').value;
-  const plan = (PLAN[WS.mid] || []).filter(p =>
-    new Date(p.ds).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) === iso && (shift === 'All' || p.sh === shift));
-  const shifts = shift === 'All' ? Math.max(plan.length, 1) : 1;
-  document.getElementById('ws-s').value = 8 * shifts;
-  document.getElementById('ws-o').value = 2 * plan.filter(p => p.ot).length;
-}
-
 // current production day (8 AM to 8 AM, Bangladesh time) and current shift
 function wsDefaultDayShift(mid) {
   const now = Date.now(), H = 36e5;
@@ -1645,14 +1634,15 @@ async function openWorksheet(e, mid) {
     WS.loc = loc;
     WS.orig = { date: loc.date ? wsParseDate(rows[loc.date.r][loc.date.c]) : '', shift: loc.shift ? rows[loc.shift.r][loc.shift.c].trim().toLowerCase() : '' };
 
-    // defaults: current production day and current shift; Hour S / Hour O follow the duty plan (overtime is detected automatically)
+    // defaults: current production day and current shift, Hour S = 8, Hour O = 0
     const def = wsDefaultDayShift(mid);
     document.getElementById('ws-date').value = def.iso;
     document.getElementById('ws-shift').value = def.shift;
-    wsAutoHours();
+    document.getElementById('ws-s').value = 8;
+    document.getElementById('ws-o').value = 0;
     document.getElementById('ws-loading').style.display = 'none';
     document.getElementById('ws-capture').style.display = 'inline-block';
-    wsChanged();
+    wsChanged(true);
   } catch (err) {
     document.getElementById('ws-loading').textContent = 'Worksheet লোড করা যায়নি: ' + err.message;
   }
@@ -1709,12 +1699,31 @@ function wsBuildFromRecords(iso, shift) {
     row[13] = codes.join(', '); row[14] = f1(lossSec / 60); row[15] = f1(setSec / 60); row[16] = f1(runSec / 60);
     data.push(row);
   });
+  // Overtime (max 2 h per shift, company policy):
+  //  Day shift (starts 8 AM): OT when it still logs after 5:30 PM.
+  //  Night shift: depends on when the night shift started (first Night record's start time)
+  //    started before ~6 PM (5 / 5:30 PM start): normal end 2 AM  -> OT when it logs after 2:30 AM
+  //    started at ~7 PM (7 / 7:30 PM start):      normal end 4 AM  -> OT when it logs after 4:30 AM
+  const otSh = { Day: 0, Night: 0 };
+  let nightStart = Infinity, nightDs = 0, nightEnd = 0;
+  recs.forEach(r => {
+    const t = new Date(r[C.timestamp]).getTime(), sh = shiftName(r[C.shift]), ds = dayOf(t - 1);
+    if (sh === 'Day') { if (t > ds + 9.5 * H) otSh.Day = 1; return; }
+    const st = t - (secOf(r[C.setup]) + secOf(r[C.runDuration])) * 1000;
+    if (st < nightStart) nightStart = st;
+    nightDs = ds; if (t > nightEnd) nightEnd = t;
+  });
+  if (nightEnd) {
+    const lateStart = nightStart >= nightDs + 10 * H;      // night started at/after 6 PM (i.e. the 7 PM pattern)
+    if (nightEnd > nightDs + (lateStart ? 20.5 : 18.5) * H) otSh.Night = 1;
+  }
+  const ot = (otSh.Day + otSh.Night) * 2;
   const last = recs.length ? recs[recs.length - 1] : null;
   if (isAllShift) {
     const uniq = f => [...new Set(recs.map(r => String(r[f] || '').trim()).filter(Boolean))].join(' / ');
-    return { data, n: recs.length, staff: uniq(C.operator), id: uniq(C.operatorId) };
+    return { data, n: recs.length, ot, staff: uniq(C.operator), id: uniq(C.operatorId) };
   }
-  return { data, n: recs.length, staff: last ? (last[C.operator] || '') : '', id: last ? (last[C.operatorId] || '') : '' };
+  return { data, n: recs.length, ot, staff: last ? (last[C.operator] || '') : '', id: last ? (last[C.operatorId] || '') : '' };
 }
 
 // ---- read the worksheet CSV (values only; the layout is rebuilt from the fixed template below) ----
@@ -1740,7 +1749,7 @@ function wsModelFromSheet(rows) {
   return m;
 }
 
-function wsChanged() {
+function wsChanged(auto) {
   const iso = document.getElementById('ws-date').value, shift = document.getElementById('ws-shift').value;
   const same = iso === WS.orig.date && shift.toLowerCase() === WS.orig.shift;
   const base = wsModelFromSheet(WS.rows);
@@ -1756,6 +1765,8 @@ function wsChanged() {
     model = { title: base.title, staff: '', id: '', data: [] }; note = 'No records found for this date and shift';
   }
   document.getElementById('ws-note').textContent = note;
+  // date / shift changed: Hour (O) is set automatically from the records (manual edits of Hour (O) still work afterwards)
+  if (auto && rec) document.getElementById('ws-o').value = rec.ot || 0;
   model.iso = iso; model.shift = shift;
   model.hs = wsNum(document.getElementById('ws-s').value); model.ho = wsNum(document.getElementById('ws-o').value);
   wsRender(model);
@@ -1790,7 +1801,7 @@ function wsRender(m) {
      + `${c('Total', 't-tot')}${c(hrt, 't-tot')}${c('Total', 't-tot')}${c(f2(T.om), 't-tot')}${c(f2(T.pm), 't-tot')}${c('Total', 't-tot')}${c(fi(T.oq), 't-tot')}${c(fi(T.pq), 't-tot')}</tr>`;
   h += `<tr>${c('', 't-gap', 18)}</tr>`;
   // main header (2 rows)
-  h += `<tr>${c('Work Order', 'th', 0, 2)}${c('Label Ref', 'th', 0, 2)}${c('Length (MM)', 'th', 0, 2)}${c('Process', 'th', 2)}${c('No of Block', 'th', 0, 2)}${c('Output', 'th', 5)}${c('Setup Time', 'th')}${c('Production Time', 'th')}${c('Loss / Down', 'th', 3)}${c("Supervisor's Review", 'th', 2)}</tr>`;
+  h += `<tr>${c('Work Order', 'th', 0, 2)}${c('Label Ref', 'th', 0, 2)}${c('Length (MM)', 'th', 0, 2)}${c('Process', 'th', 2)}<td rowspan="2" class="th">No of<br>Block</td>${c('Output', 'th', 5)}${c('Setup Time', 'th')}${c('Production Time', 'th')}${c('Loss / Down', 'th', 3)}${c("Supervisor's Review", 'th', 2)}</tr>`;
   h += `<tr>${['Fr (C)', 'Bk (C)', 'Speed', 'Order QTY', 'Order Mtr', 'Print QTY', 'Print Mtr', 'On-Off', 'On-Off', 'Code', 'Time (min)', 'Setup (min)', 'Prod (min)', 'Sign'].map(x => c(x, 'th')).join('')}</tr>`;
   // data rows (at least 25 rows, like the sheet)
   const N = Math.max(25, m.data.length);
@@ -1838,7 +1849,7 @@ function printWorksheet() {
   const d = fr.contentWindow.document;
   d.open();
   d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${wsEsc(WS.mid)} Worksheet</title><style>
-    @page { size: A4 landscape; margin: 0.04in; }
+    @page { size: A4 landscape; margin: 0.04in 0.3in; }   /* top/bottom 0.04in, left/right 0.3in */
     html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     ${css}
     .ws-tpl { width: 100% !important; height: 7.9in; font-size: 11px; }
@@ -1853,8 +1864,8 @@ async function downloadWorksheetPDF() {
   try {
     if (!window.html2canvas) await wsLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     if (!window.jspdf) await wsLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    // A4 landscape, 0.04 inch margin on every side
-    const M = 0.04, PW = 11.69 - 2 * M, PH = 8.27 - 2 * M;
+    // A4 landscape: 0.3 inch margin left/right, 0.04 inch top/bottom
+    const MX = 0.3, MY = 0.04, PW = 11.69 - 2 * MX, PH = 8.27 - 2 * MY;
     const holder = document.createElement('div');
     holder.style.cssText = 'position:fixed;left:-100000px;top:0;background:#fff;width:max-content;';
     const tbl = document.getElementById('ws-table').cloneNode(true);
@@ -1867,7 +1878,7 @@ async function downloadWorksheetPDF() {
     document.body.removeChild(holder);
     const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'a4' });
     const k = Math.min(PW / canvas.width, PH / canvas.height), w = canvas.width * k, h = canvas.height * k;
-    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', M + (PW - w) / 2, M + (PH - h) / 2, w, h);
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', MX + (PW - w) / 2, MY + (PH - h) / 2, w, h);
     const dt = (wsFmtDate(document.getElementById('ws-date').value) || 'worksheet').replace(/\s+/g, '-');
     pdf.save(`${WS.mid}_Worksheet_${dt}_${document.getElementById('ws-shift').value}.pdf`);
   } catch (err) {
